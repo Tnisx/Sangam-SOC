@@ -1,8 +1,8 @@
 module pc_reg (
     input  logic        clk,
     input  logic        rst,
-    input  logic [31:0] pc_next,
-    output logic [31:0] pc
+    input  logic [XLEN-1:0] pc_next,
+    output logic [XLEN-1:0] pc
 );
 
 always_ff @(posedge clk) begin

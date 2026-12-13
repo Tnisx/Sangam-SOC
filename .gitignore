@@ -2,4 +2,9 @@ sim/
 *.vcd
 *.vvp
 *.log
+*.jou
+*.pb
+*.wdb
 obj_dir/
+xsim.dir/
+.Xil/

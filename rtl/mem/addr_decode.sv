@@ -1,5 +1,5 @@
 module addr_decode (
-    input  logic [31:0] addr,
+    input  logic [XLEN-1:0] addr,
     output logic        uart_en
 );
 

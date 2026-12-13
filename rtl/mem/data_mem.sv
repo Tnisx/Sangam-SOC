@@ -2,12 +2,12 @@ module data_mem (
     input  logic        clk,
     input  logic        mem_write,
 /* verilator lint_off UNUSEDSIGNAL */
-    input  logic [31:0] addr,
+    input  logic [XLEN-1:0] addr,
 /* verilator lint_on UNUSEDSIGNAL */
-    input  logic [31:0] wdata,
+    input  logic [XLEN-1:0] wdata,
     input  logic [1:0]  lsmem,
     input  logic        lsmem_signed,
-    output logic [31:0] rdata
+    output logic [XLEN-1:0] rdata
 );
 
 localparam int DEPTH = 16384;

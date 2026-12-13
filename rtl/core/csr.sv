@@ -7,19 +7,19 @@ module csr (
     input  logic        ecall,
     input  logic        mret,
     input  logic        ebreak,
-    input  logic [31:0] pc,
-    input  logic [31:0] csr_wdata,
+    input  logic [XLEN-1:0] pc,
+    input  logic [XLEN-1:0] csr_wdata,
     input  logic        rs1_x0,
-    output logic [31:0] csr_rdata,
-    output logic [31:0] mtvec,
-    output logic [31:0] mepc
+    output logic [XLEN-1:0] csr_rdata,
+    output logic [XLEN-1:0] mtvec,
+    output logic [XLEN-1:0] mepc
 );
 
-logic [31:0] mscratch;
-logic [31:0] mcause;
-logic [31:0] mtval;
-logic [31:0] mstatus;
-logic [31:0] csr_new;
+logic [XLEN-1:0] mscratch;
+logic [XLEN-1:0] mcause;
+logic [XLEN-1:0] mtval;
+logic [XLEN-1:0] mstatus;
+logic [XLEN-1:0] csr_new;
 logic        mie;
 logic        mpie;
 logic        csr_we;

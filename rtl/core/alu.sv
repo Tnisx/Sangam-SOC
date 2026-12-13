@@ -1,10 +1,10 @@
 `include "cpu_defs.svh"
 
 module alu (
-    input  logic [31:0] a,
-    input  logic [31:0] b,
+    input  logic [XLEN-1:0] a,
+    input  logic [XLEN-1:0] b,
     input  alu_op_t     op,
-    output logic [31:0] result,
+    output logic [XLEN-1:0] result,
     output logic        zero
 );
 

@@ -26,4 +26,9 @@ typedef struct packed {
     logic        ebreak;
 } ctrl_t;
 
+`ifndef XLEN
+    `define XLEN 64
+`endif
+localparam int XLEN = `XLEN;
+
 `endif

@@ -5,37 +5,31 @@ module top #(
 ) (
     input  logic        clk,
     input  logic        rst,
-    output logic [31:0] pc_debug,
-    output logic [31:0] result_debug
+    output logic [XLEN-1:0] pc_debug,
+    output logic [XLEN-1:0] result_debug
 );
 
 logic        zero;
-logic [31:0] result;
-logic [31:0] rdata1, rdata2, imm_ext;
-logic [31:0] mem_rdata;
+logic [XLEN-1:0] result;
+logic [XLEN-1:0] rdata1, rdata2, imm_ext;
+logic [XLEN-1:0] mem_rdata;
 ctrl_t       ctrl;
 
-logic [31:0] pc, pc_next, pc_4;
+logic [XLEN-1:0] pc, pc_next, pc_4;
 logic        branch_taken;
-logic [31:0] auipc_val;
-logic [31:0] csr_rdata;
-logic [31:0] mtvec;
-logic [31:0] mepc;
-logic        uart_en;
+logic [XLEN-1:0] auipc_val;
+logic [XLEN-1:0] csr_rdata;
+logic [XLEN-1:0] mtvec;
+logic [XLEN-1:0] mepc;
 logic [31:0] instr;
 logic        branch_cond;
 
-assign pc_4      = pc + 32'd4;
+assign pc_4      = pc + XLEN'd4;
 assign auipc_val = pc + imm_ext;
 
 instr_mem #(
     .HEX_FILE(HEX_FILE)
 ) topinstr (
-    .clk  (clk),
-    .we   (ctrl.mem_write & ~uart_en),
-    .waddr(result),
-    .wdata(rdata2),
-    .lsmem(ctrl.lsmem),
     .addr (pc),
     .instr(instr)
 );
@@ -79,7 +73,7 @@ alu topalu (
 
 data_mem topdata (
     .clk         (clk),
-    .mem_write   (ctrl.mem_write & ~uart_en),
+    .mem_write   (ctrl.mem_write),
     .addr        (result),
     .wdata       (rdata2),
     .lsmem       (ctrl.lsmem),
@@ -116,17 +110,6 @@ csr topcsr (
     .csr_rdata(csr_rdata),
     .mtvec    (mtvec),
     .mepc     (mepc)
-);
-
-addr_decode topaddec (
-    .addr   (result),
-    .uart_en(uart_en)
-);
-
-uart_sim topuart (
-    .clk (clk),
-    .we  (ctrl.mem_write & uart_en),
-    .data(rdata2[7:0])
 );
 
 assign branch_taken = ctrl.branch & branch_cond;
