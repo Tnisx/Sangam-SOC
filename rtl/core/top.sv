@@ -27,13 +27,6 @@ logic        branch_cond;
 assign pc_4      = pc + XLEN'd4;
 assign auipc_val = pc + imm_ext;
 
-instr_mem #(
-    .HEX_FILE(HEX_FILE)
-) topinstr (
-    .addr (pc),
-    .instr(instr)
-);
-
 imm_gen topgen (
     .instr  (instr),
     .imm_ext(imm_ext)
@@ -69,16 +62,6 @@ alu topalu (
     .op    (ctrl.alu_op),
     .result(result),
     .zero  (zero)
-);
-
-data_mem topdata (
-    .clk         (clk),
-    .mem_write   (ctrl.mem_write),
-    .addr        (result),
-    .wdata       (rdata2),
-    .lsmem       (ctrl.lsmem),
-    .lsmem_signed(ctrl.lsmem_signed),
-    .rdata       (mem_rdata)
 );
 
 pc_reg toppc (

@@ -10,8 +10,7 @@ set rtl_srcs [list \
     "rtl/core/branch_man.sv" \
     "rtl/core/csr.sv" \
     "rtl/core/top.sv" \
-    "rtl/mem/instr_mem.sv" \
-    "rtl/mem/data_mem.sv" \
+    "rtl/mem/unified_mem.sv" \
     "rtl/mem/addr_decode.sv" \
     "rtl/periph/uart_sim.sv" \
 ]

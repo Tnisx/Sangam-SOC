@@ -8,8 +8,7 @@ RTL_SRCS := \
 	rtl/core/branch_man.sv \
 	rtl/core/csr.sv \
 	rtl/core/top.sv \
-	rtl/mem/instr_mem.sv \
-	rtl/mem/data_mem.sv
+	rtl/mem/unified_mem.sv
 
 VIVADO_BIN ?= /home/tnisx/Vivado/2026.1/Vivado/bin
 XVLOG      := $(if $(shell command -v xvlog 2>/dev/null),xvlog,$(VIVADO_BIN)/xvlog)

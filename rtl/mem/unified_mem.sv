@@ -3,11 +3,12 @@
 module um#(
     parameter string HEX_FILE = "programs/sum.hex",
     parameter int MEM_BYTES =131072,
-    parameter int STRB_W = XLEN/8
+    parameter int STRB_W = XLEN/8,
+    parameter logic [XLEN-1:0] TEXT_END = 64'h0000_0000_0000_8000// 32KiB limit for Instructions
   
 )
     (
-    input logic clk
+    input logic clk,
     //PORT A: Instr_MEM
     input  logic [XLEN-1:0] if_addr, //incoming from PC
     output logic [31:0]     if_rdata,//outgoing instruction
@@ -16,20 +17,53 @@ module um#(
     input logic [XLEN-1:0] d_addr,  //incoming addr from ALU
     input logic [XLEN-1:0] d_wdata, //data to write 
     input logic [STRB_W-1:0] d_wstrb, // byte enable for writing
-    output logic [XLEN-1:0] d_rdata,// outgoing read out data
+    output logic [XLEN-1:0] d_rdata// outgoing read out data
     );
 //local parameters
 localparam int DEPTH = MEM_BYTES/STRB_W;
-localparam int AW = $clog2(DEPTH);// ROW no.
-localparam int LSB = $clog2(STRB_W);//Column no.
+localparam int AW = $clog2(DEPTH);// ROW no.bit representaion
+localparam int LSB = $clog2(STRB_W);//Column no. bit representation
 // RAM Declaration
 logic [XLEN-1:0] ram[0:DEPTH-1];
+logic [AW-1:0] if_idx;//instruction fetch index
+logic [AW-1:0] d_idx;// data read and write index
 
-// Instruction Loading
+//Index Declaration
+assign if_idx = if_addr[AW+LSB-1 : LSB];//instruction fetch index
+assign  d_idx = d_addr [AW+LSB-1 : LSB];//data index
+
+// PORT A Writing(instruction loading)
 
 initial begin
 $readmemh(HEX_FILE, ram,0,((MEM_BYTES/4)/STRB_W)-1);
 end
 
+//PORT A readouts
+logic [XLEN-1:0] if_rfull;
+logic if_half;
+
+always_ff@(posedge clk)begin : instruction_read
+   if_rfull<=ram[if_idx];
+   if_half<= if_addr[2];//every 4 multiple will be accessing [63:32]
+end
+
+assign if_rdata = if_half?if_rfull[63:32]:if_rfull[31:0];
+
+// PORT B
+logic d_inram;
+logic d_writable;
+assign d_inram = (d_addr<XLEN'(MEM_BYTES));
+assign d_writable = (d_inram)&(d_addr>=TEXT_END);
+always_ff@(posedge clk)begin: writeread
+if(d_we&d_writable)begin
+    for(int i=0;i<STRB_W;i=i+1)begin
+        if(d_wstrb[i])begin
+            ram[d_idx][8*i +:8]<= d_wdata[8*i +:8];
+        end
+    end
+end
+d_rdata <= ram[d_idx];
+
+end
 
 endmodule
