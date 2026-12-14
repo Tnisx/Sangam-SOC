@@ -69,8 +69,8 @@ xsim-regfile:
 	$(call run_xsim,tb/tb_regfile.sv,tb_regfile)
 
 vivado-synth:
-	mkdir -p sim
-	$(VIVADO) -mode batch -source scripts/vivado_synth.tcl -journal sim/vivado.jou -log sim/vivado.log
+	mkdir -p vivado/logs vivado/reports
+	$(VIVADO) -mode batch -source vivado/synth.tcl -journal vivado/logs/vivado.jou -log vivado/logs/vivado.log
 
 clean:
-	rm -rf sim/*.vvp sim/*.vcd sim/*.log sim/*.jou sim/*.rpt obj_dir xsim.dir *.jou *.log *.pb *.wdb .Xil
+	rm -rf sim/*.vvp sim/*.vcd sim/*.log sim/*.jou sim/*.rpt vivado/logs/*.log vivado/logs/*.jou obj_dir xsim.dir *.jou *.log *.pb *.wdb .Xil

@@ -1,0 +1,229 @@
+Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
+---------------------------------------------------------------------------------------------------------------------------------------------
+| Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
+| Date         : Tue Dec 15 02:59:41 2026
+| Host         : ZephyrusG14 running 64-bit CachyOS
+| Command      : check_timing -verbose -file vivado/reports/check_timing.rpt
+| Design       : top
+| Device       : 7a35t-cpg236
+| Speed File   : -1  PRODUCTION 1.23 2018-06-13
+| Design State : Synthesized
+---------------------------------------------------------------------------------------------------------------------------------------------
+
+
+check_timing report
+
+Table of Contents
+-----------------
+1. checking no_clock (0)
+2. checking constant_clock (0)
+3. checking pulse_width_clock (0)
+4. checking unconstrained_internal_endpoints (0)
+5. checking no_input_delay (1)
+6. checking no_output_delay (128)
+7. checking multiple_clock (0)
+8. checking generated_clocks (0)
+9. checking loops (0)
+10. checking partial_input_delay (0)
+11. checking partial_output_delay (0)
+12. checking latch_loops (0)
+
+1. checking no_clock (0)
+------------------------
+ There are 0 register/latch pins with no clock.
+
+
+2. checking constant_clock (0)
+------------------------------
+ There are 0 register/latch pins with constant_clock.
+
+
+3. checking pulse_width_clock (0)
+---------------------------------
+ There are 0 register/latch pins which need pulse_width check
+
+
+4. checking unconstrained_internal_endpoints (0)
+------------------------------------------------
+ There are 0 pins that are not constrained for maximum delay.
+
+ There are 0 pins that are not constrained for maximum delay due to constant clock.
+
+
+5. checking no_input_delay (1)
+------------------------------
+ There is 1 input port with no input delay specified. (HIGH)
+
+rst
+
+ There are 0 input ports with no input delay but user has a false path constraint.
+
+
+6. checking no_output_delay (128)
+---------------------------------
+ There are 128 ports with no output delay specified. (HIGH)
+
+pc_debug[0]
+pc_debug[10]
+pc_debug[11]
+pc_debug[12]
+pc_debug[13]
+pc_debug[14]
+pc_debug[15]
+pc_debug[16]
+pc_debug[17]
+pc_debug[18]
+pc_debug[19]
+pc_debug[1]
+pc_debug[20]
+pc_debug[21]
+pc_debug[22]
+pc_debug[23]
+pc_debug[24]
+pc_debug[25]
+pc_debug[26]
+pc_debug[27]
+pc_debug[28]
+pc_debug[29]
+pc_debug[2]
+pc_debug[30]
+pc_debug[31]
+pc_debug[32]
+pc_debug[33]
+pc_debug[34]
+pc_debug[35]
+pc_debug[36]
+pc_debug[37]
+pc_debug[38]
+pc_debug[39]
+pc_debug[3]
+pc_debug[40]
+pc_debug[41]
+pc_debug[42]
+pc_debug[43]
+pc_debug[44]
+pc_debug[45]
+pc_debug[46]
+pc_debug[47]
+pc_debug[48]
+pc_debug[49]
+pc_debug[4]
+pc_debug[50]
+pc_debug[51]
+pc_debug[52]
+pc_debug[53]
+pc_debug[54]
+pc_debug[55]
+pc_debug[56]
+pc_debug[57]
+pc_debug[58]
+pc_debug[59]
+pc_debug[5]
+pc_debug[60]
+pc_debug[61]
+pc_debug[62]
+pc_debug[63]
+pc_debug[6]
+pc_debug[7]
+pc_debug[8]
+pc_debug[9]
+result_debug[0]
+result_debug[10]
+result_debug[11]
+result_debug[12]
+result_debug[13]
+result_debug[14]
+result_debug[15]
+result_debug[16]
+result_debug[17]
+result_debug[18]
+result_debug[19]
+result_debug[1]
+result_debug[20]
+result_debug[21]
+result_debug[22]
+result_debug[23]
+result_debug[24]
+result_debug[25]
+result_debug[26]
+result_debug[27]
+result_debug[28]
+result_debug[29]
+result_debug[2]
+result_debug[30]
+result_debug[31]
+result_debug[32]
+result_debug[33]
+result_debug[34]
+result_debug[35]
+result_debug[36]
+result_debug[37]
+result_debug[38]
+result_debug[39]
+result_debug[3]
+result_debug[40]
+result_debug[41]
+result_debug[42]
+result_debug[43]
+result_debug[44]
+result_debug[45]
+result_debug[46]
+result_debug[47]
+result_debug[48]
+result_debug[49]
+result_debug[4]
+result_debug[50]
+result_debug[51]
+result_debug[52]
+result_debug[53]
+result_debug[54]
+result_debug[55]
+result_debug[56]
+result_debug[57]
+result_debug[58]
+result_debug[59]
+result_debug[5]
+result_debug[60]
+result_debug[61]
+result_debug[62]
+result_debug[63]
+result_debug[6]
+result_debug[7]
+result_debug[8]
+result_debug[9]
+
+ There are 0 ports with no output delay but user has a false path constraint
+
+ There are 0 ports with no output delay but with a timing clock defined on it or propagating through it
+
+
+7. checking multiple_clock (0)
+------------------------------
+ There are 0 register/latch pins with multiple clocks.
+
+
+8. checking generated_clocks (0)
+--------------------------------
+ There are 0 generated clocks that are not connected to a clock source.
+
+
+9. checking loops (0)
+---------------------
+ There are 0 combinational loops in the design.
+
+
+10. checking partial_input_delay (0)
+------------------------------------
+ There are 0 input ports with partial input delay specified.
+
+
+11. checking partial_output_delay (0)
+-------------------------------------
+ There are 0 ports with partial output delay specified.
+
+
+12. checking latch_loops (0)
+----------------------------
+ There are 0 combinational latch loops in the design through latch input
+
+

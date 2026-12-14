@@ -1,4 +1,5 @@
 sim/
+vivado/logs/
 *.vcd
 *.vvp
 *.log
