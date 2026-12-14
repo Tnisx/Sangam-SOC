@@ -24,7 +24,7 @@ logic [XLEN-1:0] mepc;
 logic [31:0] instr;
 logic        branch_cond;
 
-assign pc_4      = pc + XLEN'd4;
+assign pc_4      = pc + XLEN'(4);
 assign auipc_val = pc + imm_ext;
 
 imm_gen topgen (
@@ -109,7 +109,7 @@ always_comb begin
     else if (ctrl.mret)
         pc_next = mepc;
     else
-        pc_next = pc + 32'd4;
+        pc_next = pc_4;
 end
 
 assign pc_debug     = pc;

@@ -8,3 +8,5 @@ sim/
 obj_dir/
 xsim.dir/
 .Xil/
+docs/lsu-and-unified-mem-notes.md
+docs/lsu-and-unified-mem-notes.pdf

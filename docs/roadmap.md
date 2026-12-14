@@ -1,21 +1,40 @@
-# Sangam: RV64I Pipeline Roadmap (to Mar 16, 2027)
+# Sangam-SoC: RV64I + M1-Style Unified CPU/GPU Roadmap (to Jun 2027)
 
-Goal: an RV64I 5-stage pipelined CPU built from the existing RV32I single-cycle core by Mar 16, 2027, followed by the M extension, caches, bus, and GPU integration.
+Goal: an RV64I 5-stage pipelined CPU ready for 6-person team parallelization by Jan 2027 (verified by Mar 21, 2027), followed by L1 caches, shared `valid`/`ready` bus arbiter, and M1-style zero-copy unified CPU+GPU memory on Basys 3 (`xc7a35tcpg236-1`) by Jun 20, 2027.
+
+## Target Architecture (Final System on Basys 3)
+
+```text
+  [CPU IF: L1 I-Cache]  ──(on miss)──┐
+  [CPU MEM: L1 D-Cache] ──(on miss)──┼──► [ Bus Arbiter ] ──► Port A (128 KiB unified_mem)
+  [GPU Core]            ─────────────┘       (1 winner/cycle)
+
+  [VGA Upscaler (2x/4x)] ───────────────────────────────────► Port B (128 KiB unified_mem)
+```
+
+### Basys 3 (`xc7a35t`, 50 BRAM36 / 225 KiB total) Memory Budget
+- **Unified RAM (`unified_mem`, 128 KiB = 32 BRAM36, `DATA_W = 64`):**
+  - `0x00000 – 0x07FFF` (**32 KiB**): `.text` — Instructions (hardware write-protected via `d_addr >= TEXT_END`)
+  - `0x08000 – 0x0FFFF` (**32 KiB**): `.data` / Stack / GPU command & vertex buffers
+  - `0x10000 – 0x1FFFF` (**64 KiB**): Shared GPU framebuffer / textures (e.g., `160×120` or `320×200` 8-bit, upscaled 2×/4× to `640×480` VGA)
+- **Remaining ~18 BRAM36 (~81 KiB):** CPU L1 I-Cache, L1 D-Cache, and GPU line/command FIFOs.
 
 ## Phases
 
 | Dates | Weeks | Goal | Exit Criterion |
 |---|---|---|---|
-| Nov 20 - Dec 8 | 2.5 | Test harness on RV32I: Verilator/Icarus flow, `riscv-tests`, Spike trace comparison, missing CSRs (`misa`, `mhartid`, `mcycle`, `minstret`, `mie`/`mip`) | RV32 `rv32ui` and `rv32mi` pass; one-command harness |
-| Dec 9 - Dec 22 | 2 | Spec freeze: pipeline diagram, interface signals, memory map (RAM at `0x8000_0000`, UART at `0x1000_0000`), trap rules, CI, riscv64 toolchain & linker script | Spec reviewed by all 4 members; CI green |
-| Dec 23 - Jan 12 | 3 | RV64I single-cycle: parameterize `XLEN`, `LD`/`LWU`/`SD`, W-ops, 6-bit shifts, 64-bit CSRs and `ctrl_t` | `rv64ui` passes; RV32 passes with `XLEN=32` |
-| Jan 13 - Feb 9 | 4 | 5-stage pipeline: IF/ID/EX/MEM/WB, EX/MEM & MEM/WB forwarding, 1-cycle load-use stall, EX branch resolution (2-cycle flush), synchronous memories | `rv64ui` passes on pipeline; trace matches Spike |
-| Feb 10 - Mar 2 | 3 | Traps and memory: precise commit exceptions, illegal/misaligned traps, `ecall`/`ebreak`/`mret`, UART status register, shared RAM with I/D arbiter & stalls | `rv64mi` passes; C "Hello Sangam" prints over UART |
-| Mar 3 - Mar 16 | 2 | Hardening: CI regression, CPI benchmark, Yosys + OpenSTA area/frequency, README block diagram & waveforms, release tag | Tag `v0.2-rv64i` with results table |
+| Nov 20 – Dec 12 | 3 | RV32I baseline & spec prep: Verilator/Icarus/Vivado flow, `XLEN` parameterization started, `unified_mem` spec | Baseline RV32I tests pass; `unified_mem` & RV64I specs frozen |
+| Dec 13 – Dec 31 | 2.5 | **Pre-Jan Baseline (You, Solo):** Implement dual-port `unified_mem` (`DATA_W=64`, fixed `TEXT_END` write-protect), complete RV64I single-cycle (`imm_gen`, W-ops, 6-bit shifts, `LD`/`LWU`/`SD`), freeze `valid`/`ready` bus interface & repo guidelines for 6-person onboarding | RV64I single-cycle passes basic RV64I + RV32I tests; team-ready repo |
+| Jan 1 – Feb 14 | 6.5 | **Phase 1 — Parallel Core & Subsystems (6-Person Kickoff):** 5-stage pipeline (`IF/ID/EX/MEM/WB`, forwarding, `stall` freeze, EX branch flush, synchronous BRAM); `riscv-tests` (`rv64ui`) + Spike trace harness + CI; `valid`/`ready` bus arbiter + `addr_decode` + UART MMIO; GPU ISA & simulator in `gpu/`; Basys 3 constraints & standalone VGA 2×/4× upscaler test pattern | `rv64ui` passes on pipeline & matches Spike; GPU sim & VGA test pattern run |
+| Feb 15 – Mar 21 | 5 | **Phase 2 — Traps, Firmware & RV64I Release:** Precise exceptions (`ecall`/`ebreak`/`mret`, misaligned/access faults), `rv64mi`; C runtime & linker script (`.text`/`.data`/framebuffer map), "Hello Sangam" over UART on Basys 3; Vivado/Yosys timing & utilization closure | `rv64mi` passes; C prints over UART on Basys 3; tag `v0.2-rv64i` |
+| Mar 22 – May 2 | 6 | **Phase 3 — L1 Caches, M-Ext & GPU RTL:** L1 I-Cache + L1 D-Cache (90%+ CPU hits stay off shared RAM) + RV64M extension; GPU RTL core on `valid`/`ready` bus; unified bus arbitration stress tests | CPU+caches pass `rv64ui`; GPU RTL passes standalone & bus sim |
+| May 3 – Jun 20 | 7 | **Phase 4 — M1-Style Unified CPU+GPU Integration & Basys 3 Hardening:** Wire `[L1 I-Cache miss, L1 D-Cache miss, GPU]` → Bus Arbiter → `unified_mem` Port A and VGA 2×/4× Upscaler → Port B; zero-copy pointer-passing CPU+GPU demo on Basys 3; full regression, CPI/bandwidth benchmarks & docs | CPU writes buffer in unified RAM, GPU renders from same pointer to live VGA; tag `v0.3-unified-gpu` |
 
-## Team Split
+## Team Split (6 Members, Starting Jan 1)
 
-- **Pipeline lead:** core datapath and hazards
-- **Verification lead:** test harness, `riscv-tests`, Spike trace comparison
-- **Memory & SoC lead:** memory map, I/D arbiter, UART, bus interface
-- **GPU lead:** GPU ISA spec and simulator-level model in `gpu/`
+- **Project Lead & Pipeline Lead (You):** Overall SoC architecture, interface freeze, PR/merge ownership, 5-stage RV64I CPU pipeline (`IF/ID/EX/MEM/WB`, forwarding, hazard/`stall` logic, traps)
+- **Verification & CI Lead:** `riscv-tests` (`rv64ui`/`rv64mi`), Spike golden-trace comparison, Verilator/XSim CI regression, CPI & bus benchmarks
+- **Memory & Cache Lead:** `unified_mem` (128 KiB BRAM), L1 I-Cache & L1 D-Cache, RV64M extension, Basys 3 BRAM budget & timing closure
+- **Bus & Peripherals Lead:** `valid`/`ready` shared bus & arbiter, `addr_decode`, UART TX/RX MMIO, hex/UART bootloader
+- **GPU Core Lead:** GPU ISA spec, functional simulator in `gpu/`, GPU RTL core on the `valid`/`ready` bus
+- **Display, Software & FPGA Lead:** Basys 3 (`xc7a35t`) constraints/bring-up, VGA 2×/4× scanout controller on Port B, C linker scripts/runtime, zero-copy CPU+GPU demos
