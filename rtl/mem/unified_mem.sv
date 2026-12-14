@@ -36,9 +36,12 @@ assign  d_idx = d_addr [AW+LSB-1 : LSB];//data index
 logic [31:0] hex_init [0:(MEM_BYTES/4)-1];
 
 initial begin
+    string hex_path;
     for (int j = 0; j < DEPTH; j++) ram[j] = '0;
     for (int j = 0; j < (MEM_BYTES/4); j++) hex_init[j] = 32'd0;
-    $readmemh(HEX_FILE, hex_init);
+    if (!$value$plusargs("HEX=%s", hex_path))
+        hex_path = HEX_FILE;
+    $readmemh(hex_path, hex_init);
     for (int j = 0; j < (MEM_BYTES/4); j++) begin
         if (j[0])
             ram[j >> 1][63:32] = hex_init[j];
