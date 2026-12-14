@@ -1,11 +1,12 @@
 `timescale 1ns/1ps
+`include "cpu_defs.svh"
 
 module tb_bubble_sort;
 
 logic clk;
 logic rst;
-logic [31:0] pc_debug;
-logic [31:0] result_debug;
+logic [XLEN-1:0] pc_debug;
+logic [XLEN-1:0] result_debug;
 
 localparam int N = 8;
 
@@ -30,12 +31,12 @@ initial begin
     $dumpvars(0, tb_bubble_sort);
 end
 
-logic [31:0] pc_prev;
-int          stable_count;
+logic [XLEN-1:0] pc_prev;
+int              stable_count;
 
 initial begin
     stable_count = 0;
-    pc_prev      = 32'hFFFF_FFFF;
+    pc_prev      = {XLEN{1'b1}};
 
     @(negedge rst);
 
@@ -68,8 +69,7 @@ task automatic check_results();
     begin
         sorted = 1'b1;
         for (int i = 0; i < N; i++) begin
-            arr[i] = { dut.topdata.ram[i*4+3], dut.topdata.ram[i*4+2],
-                       dut.topdata.ram[i*4+1], dut.topdata.ram[i*4+0] };
+            arr[i] = i[0] ? dut.topum.ram[i/2][63:32] : dut.topum.ram[i/2][31:0];
             $display("  arr[%0d] = %0d", i, arr[i]);
         end
 

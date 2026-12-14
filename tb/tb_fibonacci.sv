@@ -1,11 +1,12 @@
 `timescale 1ns/1ps
+`include "cpu_defs.svh"
 
 module tb_fibonacci;
 
 logic clk;
 logic rst;
-logic [31:0] pc_debug;
-logic [31:0] result_debug;
+logic [XLEN-1:0] pc_debug;
+logic [XLEN-1:0] result_debug;
 
 top #(.HEX_FILE("programs/fibonacci.hex")) dut (
     .clk         (clk),
@@ -30,8 +31,7 @@ initial begin
     $display("Fibonacci Sequence:");
     for (int i = 0; i < 10; i = i + 1) begin
         logic [31:0] word;
-        word = {dut.topdata.ram[i*4+3], dut.topdata.ram[i*4+2],
-                dut.topdata.ram[i*4+1], dut.topdata.ram[i*4]};
+        word = i[0] ? dut.topum.ram[i/2][63:32] : dut.topum.ram[i/2][31:0];
         $display("FS[%0d] = %0d", i, word);
     end
     $finish;

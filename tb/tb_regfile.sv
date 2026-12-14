@@ -1,16 +1,17 @@
 `timescale 1ns/1ps
+`include "cpu_defs.svh"
 
 module tb_regfile;
 
-logic        clk;
-logic        rst;
-logic        we;
-logic [4:0]  rs1;
-logic [4:0]  rs2;
-logic [4:0]  rd;
-logic [31:0] ddata;
-logic [31:0] rdata1;
-logic [31:0] rdata2;
+logic            clk;
+logic            rst;
+logic            we;
+logic [4:0]      rs1;
+logic [4:0]      rs2;
+logic [4:0]      rd;
+logic [XLEN-1:0] ddata;
+logic [XLEN-1:0] rdata1;
+logic [XLEN-1:0] rdata2;
 
 regfile dut (
     .clk   (clk),

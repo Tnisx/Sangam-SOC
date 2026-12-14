@@ -1,6 +1,6 @@
 `include "cpu_defs.svh"
 
-module um#(
+module unified_mem#(
     parameter string HEX_FILE = "programs/sum.hex",
     parameter int MEM_BYTES =131072,
     parameter int STRB_W = XLEN/8,
@@ -44,7 +44,7 @@ logic if_half;
 
 always_ff@(posedge clk)begin : instruction_read
    if_rfull<=ram[if_idx];
-   if_half<= if_addr[2];//every 4 multiple will be accessing [63:32]
+   if_half<= if_addr[2];//every other address will be accessing [63:32]
 end
 
 assign if_rdata = if_half?if_rfull[63:32]:if_rfull[31:0];

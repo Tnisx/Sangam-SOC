@@ -1,3 +1,4 @@
+`include "cpu_defs.svh"
 module pc_reg (
     input  logic        clk,
     input  logic        rst,
@@ -7,7 +8,7 @@ module pc_reg (
 
 always_ff @(posedge clk) begin
     if (rst)
-        pc <= 32'b0;
+        pc <= XLEN'(0);
     else
         pc <= pc_next;
 end

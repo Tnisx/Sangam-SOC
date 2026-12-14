@@ -11,6 +11,7 @@ typedef struct packed {
     logic        alu_src;
     logic        we;
     alu_op_t     alu_op;
+    logic        word_op;
     logic        mem_write;
     logic        mem_to_reg;
     logic        branch;

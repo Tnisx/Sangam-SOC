@@ -8,7 +8,7 @@ module top #(
     output logic [XLEN-1:0] pc_debug,
     output logic [XLEN-1:0] result_debug
 );
-
+// Logic Declaration
 logic        zero;
 logic [XLEN-1:0] result;
 logic [XLEN-1:0] rdata1, rdata2, imm_ext;
@@ -23,6 +23,12 @@ logic [XLEN-1:0] mtvec;
 logic [XLEN-1:0] mepc;
 logic [31:0] instr;
 logic        branch_cond;
+logic        d_we;
+logic [XLEN-1:0]   d_addr;
+logic [XLEN-1:0]   d_wdata;
+logic [(XLEN/8)-1:0] d_wstrb;
+logic [XLEN-1:0]   d_rdata;
+
 
 assign pc_4      = pc + XLEN'(4);
 assign auipc_val = pc + imm_ext;
@@ -57,11 +63,12 @@ regfile topreg (
 );
 
 alu topalu (
-    .a     (rdata1),
-    .b     (ctrl.alu_src ? imm_ext : rdata2),
-    .op    (ctrl.alu_op),
-    .result(result),
-    .zero  (zero)
+    .a      (rdata1),
+    .b      (ctrl.alu_src ? imm_ext : rdata2),
+    .op     (ctrl.alu_op),
+    .word_op(ctrl.word_op),
+    .result (result),
+    .zero   (zero)
 );
 
 pc_reg toppc (
@@ -88,20 +95,44 @@ csr topcsr (
     .mret     (ctrl.mret),
     .ebreak   (ctrl.ebreak),
     .pc       (pc),
-    .csr_wdata(instr[14] == 1'b0 ? rdata1 : {27'b0, instr[19:15]}),
+    .csr_wdata(instr[14] == 1'b0 ? rdata1 : XLEN'(instr[19:15])),
     .rs1_x0   (instr[19:15] == 5'd0),
     .csr_rdata(csr_rdata),
     .mtvec    (mtvec),
     .mepc     (mepc)
 );
 
+lsu toplsu(
+    .mem_write(ctrl.mem_write),
+    .mem_to_reg(ctrl.mem_to_reg),
+    .lsmem(ctrl.lsmem),
+    .lsmem_signed(ctrl.lsmem_signed),
+    .addr(result),
+    .wdata(rdata2),
+    .rdata(mem_rdata),
+    .d_we(d_we),
+    .d_addr(d_addr),
+    .d_wdata(d_wdata),
+    .d_wstrb(d_wstrb),
+    .d_rdata(d_rdata)
+);
+unified_mem #(.HEX_FILE(HEX_FILE)) topum (
+    .clk     (clk),
+    .if_addr (pc),
+    .if_rdata(instr),
+	.d_we    (d_we),
+    .d_addr  (d_addr),
+	.d_wdata (d_wdata),
+  	.d_wstrb (d_wstrb),
+	.d_rdata (d_rdata)
+    );
 assign branch_taken = ctrl.branch & branch_cond;
 
 always_comb begin
     if (ctrl.jal)
         pc_next = pc + imm_ext;
     else if (ctrl.jalr)
-        pc_next = {result[31:1], 1'b0};
+        pc_next = {result[XLEN-1:1], 1'b0};
     else if (branch_taken)
         pc_next = pc + imm_ext;
     else if (ctrl.ecall | ctrl.ebreak)

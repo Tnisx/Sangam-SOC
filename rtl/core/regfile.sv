@@ -1,3 +1,5 @@
+`include "cpu_defs.svh"
+
 module regfile (
     input  logic        clk,
     input  logic        rst,
@@ -12,12 +14,14 @@ module regfile (
 
 logic [XLEN-1:0] regs[32];
 
-assign rdata1 = (rs1 == 5'd0) ? 32'd0 : regs[rs1];
-assign rdata2 = (rs2 == 5'd0) ? 32'd0 : regs[rs2];
+assign rdata1 = (rs1 == 5'd0) ? '0 : regs[rs1];
+assign rdata2 = (rs2 == 5'd0) ? '0 : regs[rs2];
 
 always_ff @(posedge clk) begin
     if (rst) begin
-        regs <= '{default: 32'd0};
+        for (int i = 0; i < 32; i++) begin
+            regs[i] <= '0;
+        end
     end else if (we && (rd != 5'd0)) begin
         regs[rd] <= ddata;
     end

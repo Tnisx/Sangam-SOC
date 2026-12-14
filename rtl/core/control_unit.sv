@@ -9,22 +9,23 @@ module control_unit (
 );
 
 always_comb begin
-    ctrl.we           = 1'b0;
-    ctrl.alu_op       = ALU_ADD;
-    ctrl.alu_src      = 1'b0;
-    ctrl.mem_write    = 1'b0;
-    ctrl.mem_to_reg   = 1'b0;
-    ctrl.branch       = 1'b0;
-    ctrl.jal          = 1'b0;
-    ctrl.jalr         = 1'b0;
-    ctrl.lui          = 1'b0;
-    ctrl.auipc        = 1'b0;
-    ctrl.lsmem        = 2'b00;
-    ctrl.lsmem_signed = 1'b0;
-    ctrl.csr_en       = 1'b0;
-    ctrl.ecall        = 1'b0;
-    ctrl.mret         = 1'b0;
-    ctrl.ebreak       = 1'b0;
+    ctrl.we           = 1'b0;    // Regfile write enable
+    ctrl.alu_op       = ALU_ADD; // ALU operation select
+    ctrl.word_op      = 1'b0;    // 32-bit word op (RV64I *W), sign-extend to XLEN
+    ctrl.alu_src      = 1'b0;    // ALU B input: 0=rs2, 1=imm_ext
+    ctrl.mem_write    = 1'b0;    // Data memory write enable
+    ctrl.mem_to_reg   = 1'b0;    // Writeback select: 1=memory load data
+    ctrl.branch       = 1'b0;    // Conditional branch instruction
+    ctrl.jal          = 1'b0;    // Jump and link (PC + imm)
+    ctrl.jalr         = 1'b0;    // Jump and link register (rs1 + imm)
+    ctrl.lui          = 1'b0;    // Writeback select: upper immediate
+    ctrl.auipc        = 1'b0;    // Writeback select: PC + upper immediate
+    ctrl.lsmem        = 2'b00;   // Load/store width: 00=B, 01=H, 10=W, 11=D
+    ctrl.lsmem_signed = 1'b0;    // Load sign-extension: 1=signed, 0=unsigned
+    ctrl.csr_en       = 1'b0;    // CSR read/write enable
+    ctrl.ecall        = 1'b0;    // Environment call trap
+    ctrl.mret         = 1'b0;    // Return from machine trap (PC <- mepc)
+    ctrl.ebreak       = 1'b0;    // Breakpoint trap
 
     case (opcode)
         // R-type ALU instructions (ADD, SUB, SLL, SLT, SLTU, XOR, SRL, SRA, OR, AND)
@@ -56,6 +57,35 @@ always_comb begin
                 3'b001: ctrl.alu_op = ALU_SLL;                      // SLLI
                 3'b101: ctrl.alu_op = funct7_6 ? ALU_SRA : ALU_SRL; // SRAI / SRLI
             endcase
+        end
+
+        // RV64I OP-32 instructions (ADDW, SUBW, SLLW, SRLW, SRAW)
+        7'b0111011: begin
+            if (XLEN == 64) begin
+                ctrl.we      = 1'b1;
+                ctrl.word_op = 1'b1;
+                case (funct3)
+                    3'b000: ctrl.alu_op = funct7_6 ? ALU_SUB : ALU_ADD; // SUBW / ADDW
+                    3'b001: ctrl.alu_op = ALU_SLL;                      // SLLW
+                    3'b101: ctrl.alu_op = funct7_6 ? ALU_SRA : ALU_SRL; // SRAW / SRLW
+                    default: ctrl.we = 1'b0;
+                endcase
+            end
+        end
+
+        // RV64I OP-IMM-32 instructions (ADDIW, SLLIW, SRLIW, SRAIW)
+        7'b0011011: begin
+            if (XLEN == 64) begin
+                ctrl.we      = 1'b1;
+                ctrl.alu_src = 1'b1;
+                ctrl.word_op = 1'b1;
+                case (funct3)
+                    3'b000: ctrl.alu_op = ALU_ADD;                      // ADDIW
+                    3'b001: ctrl.alu_op = ALU_SLL;                      // SLLIW
+                    3'b101: ctrl.alu_op = funct7_6 ? ALU_SRA : ALU_SRL; // SRAIW / SRLIW
+                    default: ctrl.we = 1'b0;
+                endcase
+            end
         end
 
         // Load instructions (LB, LH, LW, LBU, LHU,LD, LWU)

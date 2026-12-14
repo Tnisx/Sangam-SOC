@@ -3,27 +3,30 @@
 
 module tb_alu;
 
-logic [31:0] a, b;
-alu_op_t     op;
-logic [31:0] result;
-logic        clk;
-logic        zero;
+logic [XLEN-1:0] a, b;
+alu_op_t         op;
+logic            word_op;
+logic [XLEN-1:0] result;
+logic            clk;
+logic            zero;
 
 alu dut (
-    .a     (a),
-    .b     (b),
-    .op    (op),
-    .result(result),
-    .zero  (zero)
+    .a      (a),
+    .b      (b),
+    .op     (op),
+    .word_op(word_op),
+    .result (result),
+    .zero   (zero)
 );
 
 always #5 clk = ~clk;
 
 initial begin
-    clk = 1'b0;
-    op  = ALU_ADD;
-    a   = 32'd0;
-    b   = 32'd0;
+    clk     = 1'b0;
+    op      = ALU_ADD;
+    word_op = 1'b0;
+    a       = '0;
+    b       = '0;
     #10;
 
     @(posedge clk);

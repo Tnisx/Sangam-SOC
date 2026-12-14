@@ -7,6 +7,7 @@ RTL_SRCS := \
 	rtl/core/alu.sv \
 	rtl/core/branch_man.sv \
 	rtl/core/csr.sv \
+	rtl/core/lsu.sv \
 	rtl/core/top.sv \
 	rtl/mem/unified_mem.sv
 

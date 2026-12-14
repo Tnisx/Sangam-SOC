@@ -1,11 +1,12 @@
 `timescale 1ns/1ps
+`include "cpu_defs.svh"
 
 module tb_sum;
 
 logic clk;
 logic rst;
-logic [31:0] pc_debug;
-logic [31:0] result_debug;
+logic [XLEN-1:0] pc_debug;
+logic [XLEN-1:0] result_debug;
 
 top #(.HEX_FILE("programs/sum.hex")) dut (
     .clk         (clk),

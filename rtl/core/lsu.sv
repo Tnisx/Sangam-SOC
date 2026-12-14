@@ -13,11 +13,12 @@ module lsu #(
     output logic [XLEN-1:0]   rdata,
 
     // Unified memory Port B interface
+    input  logic [XLEN-1:0]   d_rdata,
     output logic              d_we,
     output logic [XLEN-1:0]   d_addr,
     output logic [XLEN-1:0]   d_wdata,
-    output logic [STRB_W-1:0] d_wstrb,
-    input  logic [XLEN-1:0]   d_rdata
+    output logic [STRB_W-1:0] d_wstrb
+    
 );
 // Logic Declarations
 logic [$clog2(STRB_W)-1:0] byte_off;// use to shift the data 
@@ -40,7 +41,7 @@ end
 
 //Load (LB,LH,LW,LD with unsigned counterparts)
  
-assign shifted = d_rdata >> (byte_off * 8);
+assign shifted = d_rdata >> (byte_off * 8);// shifts so that the loading data is 0 indexed
 always_comb begin : Load
 rdata ='0;
 if(mem_to_reg)begin
