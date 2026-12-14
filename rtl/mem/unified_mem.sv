@@ -32,28 +32,36 @@ logic [AW-1:0] d_idx;// data read and write index
 assign if_idx = if_addr[AW+LSB-1 : LSB];//instruction fetch index
 assign  d_idx = d_addr [AW+LSB-1 : LSB];//data index
 
-// PORT A Writing(instruction loading)
+// PORT A Writing(instruction loading from 32-bit hex)
+logic [31:0] hex_init [0:(MEM_BYTES/4)-1];
 
 initial begin
-$readmemh(HEX_FILE, ram,0,((MEM_BYTES/4)/STRB_W)-1);
+    for (int j = 0; j < DEPTH; j++) ram[j] = '0;
+    for (int j = 0; j < (MEM_BYTES/4); j++) hex_init[j] = 32'd0;
+    $readmemh(HEX_FILE, hex_init);
+    for (int j = 0; j < (MEM_BYTES/4); j++) begin
+        if (j[0])
+            ram[j >> 1][63:32] = hex_init[j];
+        else
+            ram[j >> 1][31:0]  = hex_init[j];
+    end
 end
 
-//PORT A readouts
+//PORT A combinational readouts (single-cycle testing)
 logic [XLEN-1:0] if_rfull;
 logic if_half;
 
-always_ff@(posedge clk)begin : instruction_read
-   if_rfull<=ram[if_idx];
-   if_half<= if_addr[2];//every other address will be accessing [63:32]
-end
+assign if_rfull = ram[if_idx];
+assign if_half  = if_addr[2];
+assign if_rdata = if_half ? if_rfull[63:32] : if_rfull[31:0];
 
-assign if_rdata = if_half?if_rfull[63:32]:if_rfull[31:0];
-
-// PORT B
+// PORT B combinational read, synchronous write
 logic d_inram;
 logic d_writable;
 assign d_inram = (d_addr<XLEN'(MEM_BYTES));
 assign d_writable = (d_inram)&(d_addr>=TEXT_END);
+assign d_rdata = ram[d_idx];
+
 always_ff@(posedge clk)begin: writeread
 if(d_we&d_writable)begin
     for(int i=0;i<STRB_W;i=i+1)begin
@@ -62,8 +70,6 @@ if(d_we&d_writable)begin
         end
     end
 end
-d_rdata <= ram[d_idx];
-
 end
 
 endmodule
