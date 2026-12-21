@@ -29,7 +29,7 @@ logic [XLEN-1:0]     rdata1, rdata2, imm_ext;
 logic [XLEN-1:0]     result;
 logic [XLEN-1:0]     auipc_val;
 logic [XLEN-1:0]     ex_pc_4, ex_auipc_val, ex_val;
-
+logic [XLEN-1:0]     fw_rs1,fw_rs2;
 // CSR / Trap
 logic [XLEN-1:0]     csr_rdata;
 logic [XLEN-1:0]     mtvec, mepc;
@@ -101,8 +101,8 @@ assign ex_val       = id_ex.ctrl.csr_en                   ? csr_rdata     :
                       id_ex.ctrl.auipc                    ? ex_auipc_val  :
                                                             result;
 alu topalu (
-    .a      (id_ex.rdata1),
-    .b      (id_ex.ctrl.alu_src ? id_ex.imm_ext: id_ex.rdata2),
+    .a      (fw_rs1),
+    .b      (id_ex.ctrl.alu_src ? id_ex.imm_ext: fw_rs2),
     .op     (id_ex.ctrl.alu_op),
     .word_op(id_ex.ctrl.word_op),
     .result (result),
@@ -126,7 +126,7 @@ csr topcsr (
     .mret     (id_ex.valid && id_ex.ctrl.mret),
     .ebreak   (id_ex.valid && id_ex.ctrl.ebreak),
     .pc       (id_ex.pc),
-    .csr_wdata(id_ex.funct3[2] == 1'b0 ? id_ex.rdata1 : XLEN'(id_ex.rs1)),
+    .csr_wdata(id_ex.funct3[2] == 1'b0 ? fw_rs1 : XLEN'(id_ex.rs1)),
     .rs1_x0   (id_ex.rs1 == 5'd0),
     .csr_rdata(csr_rdata),
     .mtvec    (mtvec),
@@ -156,7 +156,7 @@ lsu toplsu (
     .ex_mem_write    (id_ex.valid && id_ex.ctrl.mem_write),
     .ex_lsmem        (id_ex.ctrl.lsmem),
     .ex_addr         (result),
-    .ex_wdata        (id_ex.rdata2),
+    .ex_wdata        (fw_rs2),
     .ex_byte_off     (ex_byte_off),
     // Unified memory Port B
     .d_we            (d_we),
@@ -219,8 +219,26 @@ else begin
 end
 end
 
+// Forwarding
 
+always_comb begin
+//rs1
+if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs1) )
+ fw_rs1 = ex_mem.ex_val;
+else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs1))
+ fw_rs1 = mem_wb.wb_data;
+else
+fw_rs1 = id_ex.rdata1;
 
+//rs2
+if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs2) )
+ fw_rs2 = ex_mem.ex_val;
+else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs2))
+ fw_rs2= mem_wb.wb_data;
+else
+fw_rs2 = id_ex.rdata2;
+
+end
 
 
 endmodule
