@@ -27,6 +27,12 @@ typedef struct packed {
     logic        ebreak;
 } ctrl_t;
 
+// Parameter for 32/64bit (Defaults to 64)
+`ifndef XLEN
+    `define XLEN 64
+`endif
+localparam int XLEN = `XLEN;
+
 //Pipeline Registers
 typedef struct packed {
     logic            valid;
@@ -66,9 +72,6 @@ typedef struct packed {
 } mem_wb_t;
 
 
-`ifndef XLEN
-    `define XLEN 64
-`endif
-localparam int XLEN = `XLEN;
+
 
 `endif
