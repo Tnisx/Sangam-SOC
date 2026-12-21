@@ -8,6 +8,11 @@ module top #(
     output logic [XLEN-1:0] pc_debug,
     output logic [XLEN-1:0] result_debug
 );
+// Pipeline Register
+if_id_t if_id;
+id_ex_t id_ex;
+ex_mem_t ex_mem;
+mem_wb_t mem_wb;
 
 // PC / Fetch
 logic [XLEN-1:0]     pc, pc_next, pc_4;
@@ -23,6 +28,7 @@ logic                branch_taken;
 logic [XLEN-1:0]     rdata1, rdata2, imm_ext;
 logic [XLEN-1:0]     result;
 logic [XLEN-1:0]     auipc_val;
+logic [XLEN-1:0]     ex_pc_4, ex_auipc_val, ex_val;
 
 // CSR / Trap
 logic [XLEN-1:0]     csr_rdata;
@@ -36,9 +42,30 @@ logic [XLEN-1:0]     mem_rdata;
 logic [2:0]          ex_byte_off;
 
 
-assign pc_4      = pc + XLEN'(4);
-assign auipc_val = pc + imm_ext;
+// IF stage (Fetch)
+assign pc_4 = pc + XLEN'(4);
 
+pc_reg toppc (
+    .en     (1),
+    .clk    (clk),
+    .rst    (rst),
+    .pc_next(pc_next),
+    .pc     (pc)
+);
+
+unified_mem #(.HEX_FILE(HEX_FILE)) topum (
+    .if_en   (1),
+    .clk     (clk),
+    .if_addr (pc),
+    .if_rdata(instr),
+    .d_we    (d_we),
+    .d_addr  (d_addr),
+    .d_wdata (d_wdata),
+    .d_wstrb (d_wstrb),
+    .d_rdata (d_rdata)
+);
+
+// ID stage (Decode)
 imm_gen topgen (
     .instr  (instr),
     .imm_ext(imm_ext)
@@ -52,40 +79,38 @@ control_unit topcu (
     .ctrl    (ctrl)
 );
 
+// ID read / WB write
 regfile topreg (
     .clk   (clk),
-    .rst   (rst),
-    .we    (ctrl.we),
+    .we    (mem_wb.valid && mem_wb.we),
     .rs1   (instr[19:15]),
     .rs2   (instr[24:20]),
-    .rd    (instr[11:7]),
-    .ddata (ctrl.csr_en     ? csr_rdata :
-            (ctrl.jal || ctrl.jalr) ? pc_4 :
-            ctrl.lui        ? imm_ext :
-            ctrl.auipc      ? auipc_val :
-            ctrl.mem_to_reg ? mem_rdata : result),
+    .rd    (mem_wb.rd),
+    .ddata (mem_wb.wb_data),
     .rdata1(rdata1),
     .rdata2(rdata2)
 );
 
+// EX stage (Execute)
+assign auipc_val = pc + imm_ext;
+assign ex_pc_4      = id_ex.pc + XLEN'(4);
+assign ex_auipc_val = id_ex.pc + id_ex.imm_ext;
+assign ex_val       = id_ex.ctrl.csr_en                   ? csr_rdata     :
+                      (id_ex.ctrl.jal || id_ex.ctrl.jalr) ? ex_pc_4       :
+                      id_ex.ctrl.lui                      ? id_ex.imm_ext :
+                      id_ex.ctrl.auipc                    ? ex_auipc_val  :
+                                                            result;
 alu topalu (
-    .a      (rdata1),
-    .b      (ctrl.alu_src ? imm_ext : rdata2),
-    .op     (ctrl.alu_op),
-    .word_op(ctrl.word_op),
+    .a      (id_ex.rdata1),
+    .b      (id_ex.ctrl.alu_src ? id_ex.imm_ext: id_ex.rdata2),
+    .op     (id_ex.ctrl.alu_op),
+    .word_op(id_ex.ctrl.word_op),
     .result (result),
     .zero   (zero)
 );
 
-pc_reg toppc (
-    .clk    (clk),
-    .rst    (rst),
-    .pc_next(pc_next),
-    .pc     (pc)
-);
-
 branch_man topbranch (
-    .in         (instr[14:12]),
+    .in         (id_ex.funct3),
     .zero       (zero),
     .result     (result[0]),
     .branch_cond(branch_cond)
@@ -94,129 +119,108 @@ branch_man topbranch (
 csr topcsr (
     .clk      (clk),
     .rst      (rst),
-    .csr_addr (instr[31:20]),
-    .funct3_lo(instr[13:12]),
-    .csr_en   (ctrl.csr_en),
-    .ecall    (ctrl.ecall),
-    .mret     (ctrl.mret),
-    .ebreak   (ctrl.ebreak),
-    .pc       (pc),
-    .csr_wdata(instr[14] == 1'b0 ? rdata1 : XLEN'(instr[19:15])),
-    .rs1_x0   (instr[19:15] == 5'd0),
+    .csr_addr (id_ex.csr_addr),
+    .funct3_lo(id_ex.funct3[1:0]),
+    .csr_en   (id_ex.valid && id_ex.ctrl.csr_en),
+    .ecall    (id_ex.valid && id_ex.ctrl.ecall),
+    .mret     (id_ex.valid && id_ex.ctrl.mret),
+    .ebreak   (id_ex.valid && id_ex.ctrl.ebreak),
+    .pc       (id_ex.pc),
+    .csr_wdata(id_ex.funct3[2] == 1'b0 ? id_ex.rdata1 : XLEN'(id_ex.rs1)),
+    .rs1_x0   (id_ex.rs1 == 5'd0),
     .csr_rdata(csr_rdata),
     .mtvec    (mtvec),
     .mepc     (mepc)
 );
 
+assign branch_taken = id_ex.valid && id_ex.ctrl.branch && branch_cond;
+
+always_comb begin
+    if (id_ex.valid && id_ex.ctrl.jal)
+        pc_next = id_ex.pc + id_ex.imm_ext;
+    else if (id_ex.valid && id_ex.ctrl.jalr)
+        pc_next = {result[XLEN-1:1], 1'b0};
+    else if (branch_taken)
+        pc_next = id_ex.pc + id_ex.imm_ext;
+    else if (id_ex.valid && (id_ex.ctrl.ecall || id_ex.ctrl.ebreak))
+        pc_next = mtvec;
+    else if (id_ex.valid && id_ex.ctrl.mret)
+        pc_next = mepc;
+    else
+        pc_next = pc_4;
+end
+
+// MEM stage (Memory)
 lsu toplsu (
     // EX-stage: store request + byte offset
-    .ex_mem_write    (ctrl.mem_write),
-    .ex_lsmem        `include "cpu_defs.svh"
-
-module lsu #(
-    parameter int STRB_W = XLEN / 8
-) (
-    // Core / Control interface
-    input  logic              mem_write,
-    input  logic              mem_to_reg,
-    input  logic [1:0]        lsmem,
-    input  logic              lsmem_signed,
-    input  logic [XLEN-1:0]   addr,
-    input  logic [XLEN-1:0]   wdata,
-    output logic [XLEN-1:0]   rdata,
-
-    // Unified memory Port B interface
-    input  logic [XLEN-1:0]   d_rdata,
-    output logic              d_we,
-    output logic [XLEN-1:0]   d_addr,
-    output logic [XLEN-1:0]   d_wdata,
-    output logic [STRB_W-1:0] d_wstrb
-    
-);
-// Logic Declarations
-logic [$clog2(STRB_W)-1:0] byte_off;// use to shift the data 
-logic [XLEN-1:0] shifted;//the 0 aligned data for slicing
-
-// Store (SB,SH,SW,SD)
-assign byte_off = addr[2:0];
-always_comb begin : Store
-d_wstrb = 8'd0;
-if(mem_write)begin
-    case(lsmem)
-    2'b00:d_wstrb = 8'b0000_0001 <<byte_off;//SB
-    2'b01:d_wstrb = 8'b0000_0011 <<byte_off;//SH
-    2'b10:d_wstrb = 8'b0000_1111 <<byte_off;//SW
-    2'b11:d_wstrb = 8'b1111_1111; //SD
-    endcase
-
-end
-end
-
-//Load (LB,LH,LW,LD with unsigned counterparts)
- 
-assign shifted = d_rdata >> (byte_off * 8);// shifts so that the loading data is 0 indexed
-always_comb begin : Load
-rdata ='0;
-if(mem_to_reg)begin
-      case (lsmem)
-        2'b00: rdata = lsmem_signed ? {{(XLEN-8){shifted[7]}},   shifted[7:0]}   : {{(XLEN-8){1'b0}},  shifted[7:0]};  // LB / LBU
-        2'b01: rdata = lsmem_signed ? {{(XLEN-16){shifted[15]}}, shifted[15:0]}  : {{(XLEN-16){1'b0}}, shifted[15:0]}; // LH / LHU
-        2'b10: rdata = lsmem_signed ? {{(XLEN-32){shifted[31]}}, shifted[31:0]}  : {{(XLEN-32){1'b0}}, shifted[31:0]}; // LW / LWU
-        2'b11: rdata = shifted;                                                                                    // LD
-    endcase
-end
-    
-end
-assign d_wdata = wdata <<(byte_off*8);//shifts the data to the points where its needed *8 cause we need to shift bytes
-assign d_we = mem_write;
-assign d_addr = addr;
-
-endmodule
-(ctrl.lsmem),
+    .ex_mem_write    (id_ex.valid && id_ex.ctrl.mem_write),
+    .ex_lsmem        (id_ex.ctrl.lsmem),
     .ex_addr         (result),
-    .ex_wdata        (rdata2),
+    .ex_wdata        (id_ex.rdata2),
     .ex_byte_off     (ex_byte_off),
     // Unified memory Port B
     .d_we            (d_we),
     .d_addr          (d_addr),
     .d_wdata         (d_wdata),
     .d_wstrb         (d_wstrb),
-    // MEM-stage: load return alignment (wire to ex_mem.when pipelined)
-    .mem_to_reg      (ctrl.mem_to_reg),
-    .mem_lsmem       (ctrl.lsmem),
-    .mem_lsmem_signed(ctrl.lsmem_signed),
-    .mem_byte_off    (ex_byte_off),
+    // MEM-stage: load return alignment
+    .mem_to_reg      (ex_mem.valid && ex_mem.mem_to_reg),
+    .mem_lsmem       (ex_mem.lsmem),
+    .mem_lsmem_signed(ex_mem.lsmem_signed),
+    .mem_byte_off    (ex_mem.byte_off),
     .d_rdata         (d_rdata),
     .rdata           (mem_rdata)
 );
-unified_mem #(.HEX_FILE(HEX_FILE)) topum (
-    .clk     (clk),
-    .if_addr (pc),
-    .if_rdata(instr),
-	.d_we    (d_we),
-    .d_addr  (d_addr),
-	.d_wdata (d_wdata),
-  	.d_wstrb (d_wstrb),
-	.d_rdata (d_rdata)
-    );
-assign branch_taken = ctrl.branch & branch_cond;
-
-always_comb begin
-    if (ctrl.jal)
-        pc_next = pc + imm_ext;
-    else if (ctrl.jalr)
-        pc_next = {result[XLEN-1:1], 1'b0};
-    else if (branch_taken)
-        pc_next = pc + imm_ext;
-    else if (ctrl.ecall | ctrl.ebreak)
-        pc_next = mtvec;
-    else if (ctrl.mret)
-        pc_next = mepc;
-    else
-        pc_next = pc_4;
-end
 
 assign pc_debug     = pc;
 assign result_debug = result;
+
+// Pipeline Flow
+always_ff@(posedge clk)begin : PipelineFlow
+if(rst)begin
+    if_id<=0;
+    id_ex<=0;
+    ex_mem<=0;
+    mem_wb<=0;
+end
+else begin
+    // IF insertion
+    if_id.valid<=1'b1;
+    if_id.pc<=pc;
+    
+    //IF->ID
+    id_ex.valid<=if_id.valid;
+    id_ex.pc<=if_id.pc;
+    id_ex.rdata1<=rdata1;
+    id_ex.rdata2<=rdata2;
+    id_ex.imm_ext<=imm_ext;
+    id_ex.rs1<=instr[19:15];
+    id_ex.rs2<=instr[24:20];
+    id_ex.rd<=instr[11:7];
+    id_ex.funct3<=instr[14:12];
+    id_ex.csr_addr<=instr[31:20];
+    id_ex.ctrl<=ctrl;
+
+    //ID->EX
+    ex_mem.valid<=id_ex.valid;
+    ex_mem.we<=id_ex.ctrl.we;
+    ex_mem.mem_to_reg<=id_ex.ctrl.mem_to_reg;
+    ex_mem.lsmem<=id_ex.ctrl.lsmem;
+    ex_mem.lsmem_signed<=id_ex.ctrl.lsmem_signed;
+    ex_mem.ex_val<=ex_val;
+    ex_mem.byte_off<=ex_byte_off;
+    ex_mem.rd<=id_ex.rd;
+
+    // EX->MEM
+    mem_wb.valid<=ex_mem.valid;
+    mem_wb.we<=ex_mem.we;
+    mem_wb.wb_data<=ex_mem.mem_to_reg ? mem_rdata : ex_mem.ex_val;
+    mem_wb.rd<=ex_mem.rd;
+end
+end
+
+
+
+
 
 endmodule
