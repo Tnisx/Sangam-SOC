@@ -58,8 +58,8 @@ typedef struct packed {
     logic            we;          // Regfile write enable (WB + forwarding)
     logic            mem_to_reg;  // 1 = load from unified_mem Port B, 0 = use ex_val
     logic [1:0]      lsmem;       // Load width in MEM (byte_off/store already handled in EX)
-    logic            lsmem_signed;// Sign-extend load in MEM
-    logic [XLEN-1:0] ex_val;      // Pre-muxed EX result (ALU / LUI / AUIPC / PC+4 / CSR)
+    logic            lsmem_signed;// Sign extend load in MEM
+    logic [XLEN-1:0] ex_val;      // Pre muxed EX result (ALU / LUI / AUIPC / PC+4 / CSR)
     logic [2:0]      byte_off;    // Registered alu_result[2:0] for MEM load shift/slice
     logic [4:0]      rd;
 } ex_mem_t;

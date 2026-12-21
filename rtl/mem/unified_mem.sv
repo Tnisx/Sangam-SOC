@@ -10,6 +10,7 @@ module unified_mem#(
     (
     input logic clk,
     //PORT A: Instr_MEM
+    input  logic            if_en,
     input  logic [XLEN-1:0] if_addr, //incoming from PC
     output logic [31:0]     if_rdata,//outgoing instruction
     //PORT B: RAM
@@ -43,8 +44,10 @@ logic [XLEN-1:0] if_rfull;
 logic if_half;
 
 always_ff@(posedge clk)begin : instruction_read
+if(if_en)begin
    if_rfull<=ram[if_idx];
    if_half<= if_addr[2];//every other address will be accessing [63:32]
+end
 end
 
 assign if_rdata = if_half?if_rfull[63:32]:if_rfull[31:0];

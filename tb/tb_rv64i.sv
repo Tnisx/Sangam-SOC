@@ -52,18 +52,21 @@ branch_man u_branch (
 );
 
 lsu u_lsu (
-    .mem_write   (ctrl.mem_write),
-    .mem_to_reg  (ctrl.mem_to_reg),
-    .lsmem       (ctrl.lsmem),
-    .lsmem_signed(ctrl.lsmem_signed),
-    .addr        (alu_res),
-    .wdata       (lsu_wdata),
-    .rdata       (lsu_rdata),
-    .d_rdata     (d_rdata),
-    .d_we        (d_we),
-    .d_addr      (d_addr),
-    .d_wdata     (d_wdata),
-    .d_wstrb     (d_wstrb)
+    .ex_mem_write    (ctrl.mem_write),
+    .ex_lsmem        (ctrl.lsmem),
+    .ex_addr         (alu_res),
+    .ex_wdata        (lsu_wdata),
+    .ex_byte_off     (),
+    .d_we            (d_we),
+    .d_addr          (d_addr),
+    .d_wdata         (d_wdata),
+    .d_wstrb         (d_wstrb),
+    .mem_to_reg      (ctrl.mem_to_reg),
+    .mem_lsmem       (ctrl.lsmem),
+    .mem_lsmem_signed(ctrl.lsmem_signed),
+    .mem_byte_off    (alu_res[2:0]),
+    .d_rdata         (d_rdata),
+    .rdata           (lsu_rdata)
 );
 
 csr u_csr (
