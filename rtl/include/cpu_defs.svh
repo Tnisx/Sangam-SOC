@@ -27,9 +27,51 @@ typedef struct packed {
     logic        ebreak;
 } ctrl_t;
 
+// Parameter for 32/64bit (Defaults to 64)
 `ifndef XLEN
     `define XLEN 64
 `endif
 localparam int XLEN = `XLEN;
+
+//Pipeline Registers
+typedef struct packed {
+    logic            valid;
+    logic [XLEN-1:0] pc;          // PC of the fetched instruction (instr comes from unified_mem Port A)
+} if_id_t;
+
+typedef struct packed {
+    logic            valid;
+    logic [XLEN-1:0] pc;
+    logic [XLEN-1:0] rdata1;      // rs1 value (after WB->ID bypass)
+    logic [XLEN-1:0] rdata2;      // rs2 value (after WB->ID bypass)
+    logic [XLEN-1:0] imm_ext;
+    logic [4:0]      rs1;         // Needed in EX for forwarding & CSR uimm/x0 check
+    logic [4:0]      rs2;         // Needed in EX for forwarding & store data
+    logic [4:0]      rd;
+    logic [2:0]      funct3;      // Needed in EX for branch_man & CSR funct3_lo
+    logic [11:0]     csr_addr;    // Needed in EX for csr.sv
+    ctrl_t           ctrl;        // Full decoded control bundle (consumed mainly in EX)
+} id_ex_t;
+
+typedef struct packed {
+    logic            valid;
+    logic            we;          // Regfile write enable (WB + forwarding)
+    logic            mem_to_reg;  // 1 = load from unified_mem Port B, 0 = use ex_val
+    logic [1:0]      lsmem;       // Load width in MEM (byte_off/store already handled in EX)
+    logic            lsmem_signed;// Sign extend load in MEM
+    logic [XLEN-1:0] ex_val;      // Pre muxed EX result (ALU / LUI / AUIPC / PC+4 / CSR)
+    logic [2:0]      byte_off;    // Registered alu_result[2:0] for MEM load shift/slice
+    logic [4:0]      rd;
+} ex_mem_t;
+
+typedef struct packed {
+    logic            valid;
+    logic            we;          // Regfile write enable (WB + WB->ID bypass)
+    logic [XLEN-1:0] wb_data;     // Final value (mem_to_reg ? mem_rdata : ex_val)
+    logic [4:0]      rd;
+} mem_wb_t;
+
+
+
 
 `endif
