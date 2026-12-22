@@ -1,6 +1,6 @@
 # Sangam-SoC
 
-RV64I (`XLEN=64`) RISC-V SoC targeting a 5-stage pipelined processor, L1 caches, and shared CPU/GPU unified memory on Digilent Basys 3 (`xc7a35tcpg236-1`).
+RV64I (`XLEN=64`) RISC-V SoC targeting a 5-stage pipelined processor, L1 caches, and unified memory on Digilent Basys 3 (`xc7a35tcpg236-1`).
 
 ## Status (`main`)
 
@@ -29,7 +29,7 @@ Next steps:
 - Optional `uses_rs1`/`uses_rs2` gating in `hazard_unit.sv` to avoid rare false stalls on `LUI`/`AUIPC`/`JAL`/`OP-IMM`.
 - Update `tb_bubble_sort.sv` / `bubble_sort.s` (move array above `TEXT_END = 0x8000`, change the 3-cycle stable PC check to work with pipelined `jal`).
 - `rv64mi` traps, `valid`/`ready` bus arbiter, `addr_decode`, UART MMIO, C runtime on Basys 3.
-- L1 I/D caches, RV64M, GPU RTL, VGA 2x/4x scanout.
+- L1 I/D caches and RV64M extension.
 
 ## Vivado Synthesis (`xc7a35tcpg236-1`, 100 MHz target)
 
@@ -59,7 +59,7 @@ Synthesis runs via `make vivado-synth` ([vivado/synth.tcl](vivado/synth.tcl)) wi
 
 Notes:
 - The RV32I single-cycle repo uses combinational `data_mem`, so Vivado cannot infer BRAM and maps the array to flip-flops and mux trees (144,847 LUTs, 33,442 FFs).
-- Moving to synchronous BRAM in `unified_mem.sv` fits 128 KiB into 32/50 `RAMB36E1` tiles, leaving 18 tiles for caches and GPU FIFOs.
+- Moving to synchronous BRAM in `unified_mem.sv` fits 128 KiB into 32/50 `RAMB36E1` tiles, leaving 18 tiles free for caches and future peripherals.
 - Removing `rst` from `regfile.sv` let Vivado infer 22 `RAM32M` distributed RAMs (88 LUTs, 0 FFs) instead of 2,048 FFs + 32:1 mux trees. That is why total FFs dropped from 2,388 to 888 even with the 4 pipeline registers (487 FFs).
 
 ### Hierarchical Utilization (`main`, [utilization_hier.rpt](vivado/reports/utilization_hier.rpt))
@@ -122,7 +122,6 @@ Notes:
 ├── docs/
 │   ├── sangam_cpu_rtl.pdf     # Vivado RTL schematic (vector)
 │   └── sangam_cpu_rtl.svg
-├── gpu/README.md
 └── Makefile
 ```
 
@@ -131,8 +130,8 @@ Notes:
 | Address Range | Size | Purpose |
 |---|---|---|
 | `0x00000 – 0x07FFF` | 32 KiB | `.text` (write-protected below `TEXT_END`) |
-| `0x08000 – 0x0FFFF` | 32 KiB | `.data`, stack, GPU command/vertex buffers |
-| `0x10000 – 0x1FFFF` | 64 KiB | Shared GPU framebuffer / textures |
+| `0x08000 – 0x0FFFF` | 32 KiB | `.data`, stack |
+| `0x10000 – 0x1FFFF` | 64 KiB | Extended RAM |
 
 ## Commands
 
@@ -154,11 +153,3 @@ python3 scripts/run_rv64ui.py
 make vivado-synth
 ```
 
-## Next Steps (GPU)
-
-With the 5-stage RV64I CPU and 128 KiB dual-port `unified_mem` in place (32/50 BRAM36 used, 18 free), next is building the GPU side to share that same memory:
-
-1. Define a minimal GPU command interface / ISA (command buffer pointer + draw/fill/blit ops) and test it with a software simulator in `gpu/`.
-2. Add a shared `valid`/`ready` bus arbiter in front of `unified_mem` Port A so CPU (later L1 I/D cache misses) and GPU share the 128 KiB RAM.
-3. Implement a minimal GPU RTL core writing into the framebuffer region (`0x10000 – 0x1FFFF`) directly from CPU-written buffers (zero-copy).
-4. Wire a VGA 2x/4x scanout controller to `unified_mem` Port B for live Basys 3 output.
