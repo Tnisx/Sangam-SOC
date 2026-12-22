@@ -26,7 +26,7 @@ initial begin
     #12;
     rst = 1'b0;
 
-    #700;
+    #2000;
 
     $display("Final: x8 (sum) = %0d, x9 (bound) = %0d, x19 (i) = %0d",
              dut.topreg.regs[8], dut.topreg.regs[9], dut.topreg.regs[19]);

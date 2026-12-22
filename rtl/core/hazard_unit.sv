@@ -17,10 +17,18 @@ module hazard_unit (
     output logic       if_id_flush,
     output logic       id_ex_flush
 );
+ 
+ logic load_use_stall;
+ assign load_use_stall = (id_ex_valid && id_ex_mem_to_reg && (id_ex_rd != 5'd0) 
+                          && (id_ex_rd==id_rs1 || id_ex_rd==id_rs2) && if_id_valid);// EX is writing on register that IF/ID needs so stall will happen
 
-    // TODO: Detect load-use hazard (load in EX, consumer in ID)
 
-    // TODO: Drive pc_en, if_en, if_id_en, if_id_flush, id_ex_flush
-    //       (ex_redirect takes priority over load_use_stall)
+ assign pc_en       = ex_redirect || !load_use_stall;
+ assign if_en       = ex_redirect || !load_use_stall;
+ assign if_id_en    = ex_redirect || !load_use_stall;
+ assign if_id_flush = ex_redirect;
+ assign id_ex_flush = ex_redirect ||  load_use_stall;
+ 
+
 
 endmodule

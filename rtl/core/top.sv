@@ -41,12 +41,20 @@ logic [(XLEN/8)-1:0] d_wstrb;
 logic [XLEN-1:0]     mem_rdata;
 logic [2:0]          ex_byte_off;
 
+// Hazard Unit Logic
+logic ex_redirect;
+logic pc_en;
+logic if_en;
+logic if_id_en;
+logic if_id_flush;
+logic id_ex_flush;
+
 
 // IF stage (Fetch)
 assign pc_4 = pc + XLEN'(4);
 
 pc_reg toppc (
-    .en     (1),
+    .en     (pc_en),
     .clk    (clk),
     .rst    (rst),
     .pc_next(pc_next),
@@ -54,7 +62,7 @@ pc_reg toppc (
 );
 
 unified_mem #(.HEX_FILE(HEX_FILE)) topum (
-    .if_en   (1),
+    .if_en   (if_en),
     .clk     (clk),
     .if_addr (pc),
     .if_rdata(instr),
@@ -183,11 +191,24 @@ if(rst)begin
     ex_mem<=0;
     mem_wb<=0;
 end
+
 else begin
-    // IF insertion
-    if_id.valid<=1'b1;
-    if_id.pc<=pc;
-    
+	    // IF -> IF/ID
+if (if_id_flush) begin
+	if_id <= '0;
+end 
+else if (if_id_en) begin
+    if_id.valid <= 1'b1;
+    if_id.pc    <= pc;
+end
+
+    // ID -> ID/EX
+if (id_ex_flush) begin
+id_ex <= '0;
+end
+
+else begin
+
     //IF->ID
     id_ex.valid<=if_id.valid;
     id_ex.pc<=if_id.pc;
@@ -200,6 +221,7 @@ else begin
     id_ex.funct3<=instr[14:12];
     id_ex.csr_addr<=instr[31:20];
     id_ex.ctrl<=ctrl;
+end
 
     //ID->EX
     ex_mem.valid<=id_ex.valid;
@@ -218,7 +240,6 @@ else begin
     mem_wb.rd<=ex_mem.rd;
 end
 end
-
 // Forwarding
 
 always_comb begin
@@ -239,6 +260,30 @@ else
 fw_rs2 = id_ex.rdata2;
 
 end
+
+// Hazard Unit
+assign ex_redirect = id_ex.valid && (
+        id_ex.ctrl.jal    ||
+        id_ex.ctrl.jalr   ||
+	    branch_taken      ||
+	    id_ex.ctrl.ecall  ||
+        id_ex.ctrl.ebreak ||
+        id_ex.ctrl.mret
+    );
+hazard_unit tophazard (
+     .if_id_valid(if_id.valid),
+     .id_rs1(instr[19:15]),
+     .id_rs2(instr[24:20]),
+     .id_ex_valid(id_ex.valid),
+     .id_ex_mem_to_reg(id_ex.ctrl.mem_to_reg),
+     .id_ex_rd(id_ex.rd),
+     .ex_redirect(ex_redirect),
+     .pc_en(pc_en),
+     .if_en(if_en),
+     .if_id_en(if_id_en),
+     .if_id_flush(if_id_flush),
+     .id_ex_flush(id_ex_flush)
+);
 
 
 endmodule
