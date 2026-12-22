@@ -25,7 +25,6 @@ Branches:
 - `sim/single-cycle-rv64i`: combinational-read single-cycle reference branch with `scripts/run_rv64ui.py`.
 
 Next steps:
-- Port `scripts/run_rv64ui.py` and `tb/tb_rv64ui.sv` to `main` (change `dut.rdata2` to `dut.fw_rs2` for EX-stage stores) and run `rv64ui` on the pipeline.
 - Optional `uses_rs1`/`uses_rs2` gating in `hazard_unit.sv` to avoid rare false stalls on `LUI`/`AUIPC`/`JAL`/`OP-IMM`.
 - Update `tb_bubble_sort.sv` / `bubble_sort.s` (move array above `TEXT_END = 0x8000`, change the 3-cycle stable PC check to work with pipelined `jal`).
 - `rv64mi` traps, `valid`/`ready` bus arbiter, `addr_decode`, UART MMIO, C runtime on Basys 3.
@@ -146,8 +145,13 @@ verilator --binary -Wno-TIMESCALEMOD -Wno-UNUSEDSIGNAL -Irtl/include \
   rtl/core/branch_man.sv rtl/core/lsu.sv rtl/core/csr.sv tb/tb_rv64i.sv \
   --top-module tb_rv64i -Mdir sim/obj_rv64i -o sim_rv64i && ./sim/obj_rv64i/sim_rv64i
 
-# Official rv64ui-p-* tests (on sim/single-cycle-rv64i)
-git checkout sim/single-cycle-rv64i
+# Official rv64ui-p-* tests on main (requires sim/riscv-tests and riscv64-linux-gnu-gcc)
+verilator --binary --timing -Wno-fatal -Irtl/include \
+  rtl/core/pc_reg.sv rtl/core/control_unit.sv rtl/core/imm_gen.sv \
+  rtl/core/regfile.sv rtl/core/alu.sv rtl/core/branch_man.sv \
+  rtl/core/csr.sv rtl/core/lsu.sv rtl/core/hazard_unit.sv \
+  rtl/core/top.sv rtl/mem/unified_mem.sv tb/tb_rv64ui.sv \
+  --top-module tb_rv64ui -Mdir sim/obj_rv64ui -o sim_rv64ui
 python3 scripts/run_rv64ui.py
 
 # Vivado synthesis
