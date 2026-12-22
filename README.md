@@ -13,6 +13,7 @@ Implemented:
 - Unified memory ([unified_mem.sv](rtl/mem/unified_mem.sv)): 128 KiB dual-port 64-bit RAM with synchronous `always_ff` reads on Port A (`if_en`-gated) and Port B, write-protection below `TEXT_END = 0x8000`, and `$readmemh(HEX_FILE, ram, ...)`. Expects 64-bit packed `.hex` files (2 instructions per line, LSB first).
 
 Verification:
+- `tb/tb_hazard.sv` (edge-case suite on `main`): 21/21 passed under Verilator (EX/MEM and MEM/WB forwarding, EX/MEM priority, WB -> ID bypass, `x0`, load-use stalls into ALU/branch/store, and `beq`/`jal`/`jalr` 2-cycle flushes).
 - `sum 1..20` on the 5-stage pipeline (`main`): passes under Verilator (`x8 = 210, x9 = 20, x19 = 20`, 105 cycles).
 - `rv64ui-p-*` on branch `sim/single-cycle-rv64i`: 54/55 passed under Verilator (`rv64ui-p-ma_data` fails at `testnum=9`; misaligned traps not implemented yet).
 - `tb/tb_rv64i.sv` unit suite: 28/28 passed at `XLEN=64`.
