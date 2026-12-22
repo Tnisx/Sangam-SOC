@@ -11,6 +11,7 @@ set rtl_srcs [list \
     "rtl/core/branch_man.sv" \
     "rtl/core/csr.sv" \
     "rtl/core/lsu.sv" \
+    "rtl/core/hazard_unit.sv" \
     "rtl/core/top.sv" \
     "rtl/mem/unified_mem.sv" \
 ]

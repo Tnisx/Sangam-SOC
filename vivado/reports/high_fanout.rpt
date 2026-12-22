@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Tue Dec 15 02:59:41 2026
+| Date         : Tue Dec 22 23:41:06 2026
 | Host         : ZephyrusG14 running 64-bit CachyOS
 | Command      : report_high_fanout_nets -max_nets 15 -file vivado/reports/high_fanout.rpt
 | Design       : top
@@ -14,24 +14,24 @@ High Fan-out Nets Information
 1. Summary
 ----------
 
-+----------------------------+--------+-------------+
-| Net Name                   | Fanout | Driver Type |
-+----------------------------+--------+-------------+
-| rst_IBUF                   |   2265 | IBUF        |
-| topum/ram_reg_7_3_34[18]   |    527 | LUT3        |
-| topum/ram_reg_7_3_34[19]   |    525 | LUT3        |
-| topum/ram_reg_7_3_34[15]   |    518 | LUT3        |
-| topum/ram_reg_7_3_34[16]   |    518 | LUT3        |
-| topum/if_half              |    287 | FDRE        |
-| topum/ram_reg_4_3_0[0]     |    238 | LUT6        |
-| topum/result_debug_OBUF[0] |    182 | LUT5        |
-| topum/ram_reg_4_3_0[1]     |    162 | LUT5        |
-| topum/result_debug_OBUF[1] |    156 | MUXF7       |
-| topum/result_debug_OBUF[2] |    156 | MUXF7       |
-| topum/mtvec[63]_i_12_n_0   |    140 | LUT3        |
-| topum/instr[22]            |    139 | LUT3        |
-| topum/ram_reg_3_0_1        |    135 | LUT5        |
-| topum/ram_reg_0_1_12       |    131 | LUT5        |
-+----------------------------+--------+-------------+
++-------------------------------------------+--------+-------------+
+| Net Name                                  | Fanout | Driver Type |
++-------------------------------------------+--------+-------------+
+| rst_IBUF                                  |    429 | IBUF        |
+| topum/id_ex                               |    273 | LUT3        |
+| id_ex_reg[ctrl][alu_op_n_0_][1]           |    186 | FDRE        |
+| mem_wb_reg[rd][3]                         |    183 | FDRE        |
+| mem_wb_reg[rd][4]                         |    183 | FDRE        |
+| mem_wb_reg[rd][1]                         |    183 | FDRE        |
+| mem_wb_reg[rd][0]                         |    183 | FDRE        |
+| mem_wb_reg[rd][2]                         |    183 | FDRE        |
+| topreg/p_2_in                             |    178 | LUT6        |
+| topum/result_debug_OBUF[63]_inst_i_48_n_0 |    156 | LUT3        |
+| id_ex_reg[ctrl][alu_op_n_0_][0]           |    144 | FDRE        |
+| topum/E[0]                                |    142 | LUT6        |
+| topum/result_debug_OBUF[63]_inst_i_50_n_0 |    140 | LUT3        |
+| id_ex_reg[rs2][0]                         |    137 | FDRE        |
+| id_ex_reg[ctrl][alu_op][0]_rep_n_0        |    135 | FDRE        |
++-------------------------------------------+--------+-------------+
 
 

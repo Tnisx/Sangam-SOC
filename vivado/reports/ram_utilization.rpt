@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Tue Dec 15 02:59:39 2026
+| Date         : Tue Dec 22 23:41:03 2026
 | Host         : ZephyrusG14 running 64-bit CachyOS
 | Command      : report_ram_utilization -file vivado/reports/ram_utilization.rpt
 | Design       : top
@@ -27,7 +27,8 @@ Table of Contents
 +--------------------------+------------+-----------+-------+-----------+
 | BlockRAM                 |         32 |        50 | 64.00 |    100.00 |
 |  RAMB36E1                |         32 |           |       |    100.00 |
-| LUTMs as Distributed RAM |          0 |      9600 |  0.00 |      0.00 |
+| LUTMs as Distributed RAM |         88 |      9600 |  0.92 |    100.00 |
+|  LUTMs as RAM32M         |         88 |           |       |    100.00 |
 +--------------------------+------------+-----------+-------+-----------+
 *  Each RAMB18 is calculated as 0.5 BlockRAM
 **  Tables 2, 3, 4 and 5 cover RAMs inferred by Vivado Synthesis using XPMs or RTL inference
@@ -167,38 +168,38 @@ Table of Contents
 | Memory Name        | Primitive | Port 1 Dimension / Map | Port 2 Dimension / Map | Port A Power Gated | Port A Enable | Port A WRITE_MODE | A Cascade | Port B Power Gated | Port B Enable | Port B WRITE_MODE | B Cascade |
 +--------------------+-----------+------------------------+------------------------+--------------------+---------------+-------------------+-----------+--------------------+---------------+-------------------+-----------+
 | topum/ram          |           | 16384x64               | 16384x64               |                    |               |                   |           |                    |               |                   |           |
-|  topum/ram_reg_0_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_0_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_0_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_0_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_1_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_1_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_1_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_1_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_2_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_2_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_2_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_2_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_3_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_3_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_3_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_3_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_4_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_4_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_4_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_4_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_5_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_5_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_5_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_5_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_6_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_6_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_6_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_6_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_7_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_7_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_7_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
-|  topum/ram_reg_7_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |         POWER |       WRITE_FIRST |           |
+|  topum/ram_reg_0_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_0_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_0_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_0_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_1_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_1_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_1_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_1_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_2_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_2_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_2_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_2_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_3_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_3_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_3_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_3_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_4_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_4_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_4_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_4_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_5_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_5_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_5_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_5_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_6_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_6_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_6_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_6_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_7_0 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_7_1 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_7_2 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
+|  topum/ram_reg_7_3 | RAMB36E1  |  A:A:16384x2           |  B:B:16384x2           |                    |         POWER |        READ_FIRST |           |                    |        SIGNAL |       WRITE_FIRST |           |
 +--------------------+-----------+------------------------+------------------------+--------------------+---------------+-------------------+-----------+--------------------+---------------+-------------------+-----------+
 
 

@@ -5,58 +5,83 @@ An RV64I (`XLEN=64`) RISC-V SoC targeting a 5-stage pipelined processor, L1 cach
 ## Current Status (`main` Branch)
 
 **Implemented**
+- **5-Stage Pipelined RV64I Core (`XLEN=64`, `IF → ID → EX → MEM → WB`):**
+  - Pipeline registers (`if_id`, `id_ex`, `ex_mem`, `mem_wb` with `.valid` bits) in [cpu_defs.svh](rtl/include/cpu_defs.svh) and [top.sv](rtl/core/top.sv)
+  - **Data Forwarding & Bypass:** WB → ID bypass inside [regfile.sv](rtl/core/regfile.sv) (reset removed so Vivado infers `RAM32M` distributed RAM instead of 2,048 FFs), plus EX/MEM → EX (guarded by `!ex_mem.mem_to_reg`) and MEM/WB → EX forwarding in [top.sv](rtl/core/top.sv)
+  - **Hazard Unit ([hazard_unit.sv](rtl/core/hazard_unit.sv)):** Load-use stall detection (freezes `pc`, `if_en`, and `if_id` while injecting a bubble into `id_ex`) and EX-stage redirect flushes (`jal`, `jalr`, taken branches, `ecall`, `ebreak`, `mret`) with `ex_redirect` priority
 - **RV64I Datapath (`XLEN=64`):**
   - [alu.sv](rtl/core/alu.sv): 64-bit arithmetic/logic, 6-bit shift amounts (`$clog2(XLEN)`), and RV64I `*W` 32-bit operations (`ADDW`, `SUBW`, `SLLW`, `SRLW`, `SRAW`, `ADDIW`, `SLLIW`, `SRLIW`, `SRAIW`) with bit-31 sign extension
   - [imm_gen.sv](rtl/core/imm_gen.sv): 64-bit sign-extension across I, S, B, U (`LUI`/`AUIPC`), and J immediate formats
   - [control_unit.sv](rtl/core/control_unit.sv): Full RV64I decode including `OP-32` (`7'b0111011`), `OP-IMM-32` (`7'b0011011`), `LD`/`LWU`/`SD`, and `SYSTEM`/Zicsr
-  - [lsu.sv](rtl/core/lsu.sv): Byte-lane shifting, `d_wstrb` generation (`SB`/`SH`/`SW`/`SD`), and signed/unsigned load extension (`LB`/`LBU`/`LH`/`LHU`/`LW`/`LWU`/`LD`)
-  - [regfile.sv](rtl/core/regfile.sv), [pc_reg.sv](rtl/core/pc_reg.sv), [branch_man.sv](rtl/core/branch_man.sv): `XLEN`-parameterized 32×64-bit register file, PC register, and branch comparator
+  - [lsu.sv](rtl/core/lsu.sv): Split for pipelined EX/MEM timing — byte-lane shifting & `d_wstrb` generation in EX, signed/unsigned load alignment in MEM (`LB`/`LBU`/`LH`/`LHU`/`LW`/`LWU`/`LD`)
+  - [regfile.sv](rtl/core/regfile.sv), [pc_reg.sv](rtl/core/pc_reg.sv), [branch_man.sv](rtl/core/branch_man.sv): `XLEN`-parameterized 32×64-bit register file, PC register with `en`, and branch comparator
   - [csr.sv](rtl/core/csr.sv): Zicsr (`csrrw`, `csrrs`, `csrrc` and immediate variants) and basic M-mode trap support (`ecall`, `ebreak`, `mret`) with `mstatus`, `mtvec`, `mscratch`, `mepc`, `mcause`, `mtval`
 - **Unified Memory ([unified_mem.sv](rtl/mem/unified_mem.sv)):**
-  - 128 KiB dual-port RAM (`DATA_W=64`, `MEM_BYTES=131072`) with byte write strobes (`d_wstrb`), synchronous `always_ff` reads on Port A (instruction fetch) and Port B (data) for Artix-7 BRAM36 inference, and hardware `.text` write-protection below `TEXT_END = 0x8000`
+  - 128 KiB dual-port RAM (`DATA_W=64`, `MEM_BYTES=131072`) with byte write strobes (`d_wstrb`), synchronous `always_ff` reads on Port A (`if_en`-gated instruction fetch) and Port B (data) for Artix-7 BRAM36 inference, hardware `.text` write-protection below `TEXT_END = 0x8000`, and 32-bit-to-64-bit `.hex` packing (with `` `ifndef SYNTHESIS `` `+HEX=` override for simulation)
 
 **Verification**
+- **5-Stage Pipeline (`main`):** `tb/tb_sum.sv` (`sum 1..20`) **PASS** under Verilator (`x8 = 210, x9 = 20, x19 = 20`) exercising back-to-back EX/MEM forwarding and 19 taken-branch flushes
 - **Official `riscv-tests` (`rv64ui-p-*`) on `sim/single-cycle-rv64i`:** **54 / 55** passed under Verilator (`rv64ui-p-ma_data` fails at `testnum=9` because misaligned load/store trap handling / split access is not yet implemented)
 - **RV64I unit suite (`tb/tb_rv64i.sv`):** **28 / 28** checks passed at `XLEN=64`
-- **RV64I end-to-end test (`tb/tb_rv64i_top.sv` on `sim/single-cycle-rv64i`):** **10 / 10** checks passed
-- **Sum 1..20 (`tb/tb_sum.sv` on `sim/single-cycle-rv64i`):** `PASS` (`x8 = 210`)
-- **Verilator lint (`main`):** `verilator --lint-only -Wall -Wno-UNUSEDSIGNAL` passes with 0 errors (`make lint` only flags expected `UNUSEDSIGNAL` on unused `if_addr` bits in `unified_mem.sv`)
+- **Verilator lint (`main`):** 0 errors in new pipeline & hazard logic (`make lint` only flags 3 pre-existing warnings: `PC` vs `pc` in `pc_reg.sv`, unused `auipc_val` in `top.sv`, unused `if_addr` bits in `unified_mem.sv`)
 - **Vivado 2026.1 Basys 3 synthesis (`make vivado-synth` on `main`):** Passes on `xc7a35tcpg236-1` with **0 errors / 0 critical warnings**; full reports saved in [vivado/reports/](vivado/reports/)
 
 **Branches**
-- **`main`:** Basys 3 hardware target with synchronous `always_ff` reads in `unified_mem.sv` (for Artix-7 Block RAM inference and the upcoming 5-stage pipeline).
-- **`sim/single-cycle-rv64i`:** Uses combinational-read `unified_mem.sv` and `+HEX` loading (`scripts/run_rv64ui.py`) for single-cycle ISA & `rv64ui` regression testing.
+- **`main`:** Basys 3 hardware target — **5-stage pipelined RV64I** with synchronous `always_ff` reads in `unified_mem.sv`, forwarding, and `hazard_unit.sv`.
+- **`sim/single-cycle-rv64i`:** Kept as the single-cycle reference branch (combinational-read `unified_mem.sv` + `scripts/run_rv64ui.py`).
 
 **In Progress / Next Steps**
-- 5-stage RV64I pipeline (`IF/ID/EX/MEM/WB`, forwarding, load-use/hazard stall, branch flush) matching synchronous BRAM timing
-- `rv64mi` trap compliance (misaligned access traps, illegal instruction traps, `misa`/`mhartid`/`mcycle`/`minstret`)
-- `valid`/`ready` shared bus arbiter, `addr_decode`, UART MMIO + C runtime on Basys 3
+- Port `scripts/run_rv64ui.py` / `tb/tb_rv64ui.sv` to `main` (changing `dut.rdata2` → `dut.fw_rs2` for EX-stage stores) and verify `rv64ui` on the pipeline
+- Add `uses_rs1` / `uses_rs2` gating in `hazard_unit.sv` (optional optimization to eliminate rare false stalls on `LUI`/`AUIPC`/`JAL`/`OP-IMM`)
+- Update legacy `tb_bubble_sort.sv` / `bubble_sort.s` (data moved above `TEXT_END = 0x8000`, done-loop check compatible with pipelined `jal`)
+- `rv64mi` trap compliance, `valid`/`ready` shared bus arbiter, `addr_decode`, UART MMIO + C runtime on Basys 3
 - L1 I-Cache / D-Cache, RV64M extension, GPU RTL core, and VGA 2×/4× scanout
 
-## Vivado Synthesis Baseline (Pre-Jan Baseline — `xc7a35tcpg236-1`)
+## Vivado Synthesis Comparison (`xc7a35tcpg236-1`, 100 MHz Target)
 
-Batch synthesis (`make vivado-synth` running [vivado/synth.tcl](vivado/synth.tcl)) targets the Digilent Basys 3 (`xc7a35tcpg236-1`) with a 100 MHz (`10.000 ns`) clock constraint on `clk`.
+Batch synthesis (`make vivado-synth` running [vivado/synth.tcl](vivado/synth.tcl)) targets Digilent Basys 3 (`xc7a35tcpg236-1`) with a 100 MHz (`10.000 ns`) clock constraint on `clk`.
 
-### Resource & Power Summary
+### RV64I Single-Cycle Baseline vs. RV64I 5-Stage Pipelined
 
-| Resource / Metric | Used | Available | Util % | Source Report |
-|---|---:|---:|---:|---|
-| **Slice LUTs** (all Logic) | 3,694 | 20,800 | 17.76% | [utilization.rpt](vivado/reports/utilization.rpt) |
-| **Slice Registers (FFs)** | 2,388 | 41,600 | 5.74% | [utilization.rpt](vivado/reports/utilization.rpt) |
-| **Latches** | 0 | 41,600 | 0.00% | [utilization.rpt](vivado/reports/utilization.rpt) |
-| **Block RAM (`RAMB36E1`)** | 32 | 50 | 64.00% | [ram_utilization.rpt](vivado/reports/ram_utilization.rpt) |
-| **DSPs** | 0 | 90 | 0.00% | [utilization.rpt](vivado/reports/utilization.rpt) |
-| **Bonded IOBs** | 130 | 106 | 122.64% | [utilization.rpt](vivado/reports/utilization.rpt) |
-| **Vectorless Power @ 100 MHz** | 0.440 W | — | — | [power.rpt](vivado/reports/power.rpt) |
+| Resource / Metric | RV64I Single-Cycle (Baseline) | RV64I 5-Stage Pipelined (`main`) | Change |
+|---|---:|---:|---|
+| **Slice LUTs** (total) | 3,694 (17.76%) | **2,839 (13.65%)** | **−855 (−23.1%)** |
+| **LUT as Logic** | 3,694 | 2,751 | −943 |
+| **LUT as Distributed RAM** | 0 | 88 (`RAM32M`) | +88 |
+| **Slice Registers (FFs)** | 2,388 (5.74%) | **888 (2.13%)** | **−1,500 (−62.8%)** |
+| **F7 / F8 Muxes** | 605 / 6 | **127 / 0** | **−79% / −100%** |
+| **Latches** | 0 | 0 | — |
+| **Block RAM (`RAMB36E1`)** | 32 / 50 (64.00%) | **32 / 50 (64.00%)** | — |
+| **DSPs** | 0 / 90 | 0 / 90 | — |
+| **Bonded IOBs** | 130 / 106 | 130 / 106 | — |
+| **WNS (Setup @ 100 MHz)** | −8.093 ns | **−5.431 ns** | **+2.662 ns** |
+| **TNS (Failing Endpoints)** | −10,199.251 ns (2,609 / 5,806) | **−2,493.119 ns (756 / 4,017)** | **−75.6% TNS** |
+| **WHS (Hold) / WPWS** | +0.176 ns / +4.500 ns | +0.056 ns / +3.750 ns | 0 failing |
+| **Implied Post-Synth $F_{\max}$** | ~55.3 MHz | **~64.8 MHz** | **+9.5 MHz (+17.2%)** |
+| **Critical Path Logic Levels** | 37 | **34** (`CARRY4=20`) | −3 levels |
+| **Vectorless Power @ 100 MHz** | 0.440 W (0.368 dyn + 0.073 stat) | **0.401 W (0.328 dyn + 0.072 stat)** | **−0.039 W (−8.9%)** |
 
-- **BRAM Budget Fit:** `unified_mem` infers **32 / 50** `RAMB36E1` blocks (100% Block RAM, 0 LUTRAM), leaving **18 `RAMB36E1`** tiles free for Phase 3 L1 I/D caches and GPU line/command FIFOs per [docs/roadmap.md](docs/roadmap.md).
-- **Power Breakdown:** `0.368 W` dynamic (`0.131 W` Block RAM, `0.100 W` I/O, `0.062 W` Slice Logic, `0.061 W` Signals, `0.012 W` Clocks) + `0.073 W` device static (`27.2 °C` junction temp).
+> **Why did FFs and LUTs drop so much?** Removing `rst` from `regfile.sv` let Vivado infer **22 `RAM32M` distributed RAM primitives (88 LUTs, 0 FFs)** for the 32×64-bit register file instead of 2,048 flip-flops and large 32:1 mux trees (`F7`/`F8` muxes). Even after adding all 4 pipeline registers (`487` FFs in `top`), total FFs dropped **62.8%** and LUTs dropped **23.1%**.
 
-### Post-Synthesis Timing Baseline (100 MHz / `10.000 ns` Target)
+> **Note on RV32I Single-Cycle comparison:** A side-by-side Vivado run of the separate `RV32I Single Cycle` repo could not be included directly because its `instr_mem.sv` hardcodes `$readmemh("print.hex", ...)` (not found outside its `programs/` directory), causing Vivado to constant-fold the entire CPU away (down to 30 FFs). Its `instr_mem.sv` and `data_mem.sv` also use combinational reads rather than Artix-7 BRAM36 inference, so Phase 2 will add a parameterized comparison once needed.
 
-- **WNS (Setup):** `-8.093 ns` (`2,609 / 5,806` failing endpoints, `TNS = -10,199.251 ns`) — implied post-synth **$F_{\max} \approx 55.3\text{ MHz}$** ([timing_summary.rpt](vivado/reports/timing_summary.rpt))
-- **WHS (Hold) / WPWS:** `+0.176 ns` / `+4.500 ns` (`0` failing endpoints)
-- **Critical Path (`37` logic levels):** `topum/ram_reg_4_1/CLKBWRCLK` (`RAMB36E1` fetch) → decode → `regfile` mux → 64-bit ALU/branch compare → PC adder → `toppc/pc_reg[61]/D` ([timing_paths.rpt](vivado/reports/timing_paths.rpt)). This single-cycle combinational depth is expected for the Pre-Jan Baseline and will be broken up by the **Phase 1** 5-stage pipeline (`IF/ID/EX/MEM/WB`) and closed in **Phase 2** timing closure.
+### Hierarchical Utilization (RV64I 5-Stage Pipelined — [utilization_hier.rpt](vivado/reports/utilization_hier.rpt))
+
+| Instance | Module | Total LUTs | Logic LUTs | LUTRAMs | FFs | `RAMB36E1` |
+|---|---|---:|---:|---:|---:|---:|
+| `top` | `(top)` | 2,839 | 2,751 | 88 | 888 | 32 |
+| ↳ `(top)` | pipeline regs (`if_id`–`mem_wb`) | 0 | 0 | 0 | 487 | 0 |
+| ↳ `topcsr` | `csr` | 573 | 573 | 0 | 322 | 0 |
+| ↳ `toppc` | `pc_reg` | 345 | 345 | 0 | 78 | 0 |
+| ↳ `topreg` | `regfile` | 89 | 1 | 88 | 0 | 0 |
+| ↳ `topum` | `unified_mem` | 1,796 | 1,796 | 0 | 1 | 32 |
+
+### Post-Synthesis Timing Analysis ([timing_summary.rpt](vivado/reports/timing_summary.rpt), [timing_paths.rpt](vivado/reports/timing_paths.rpt))
+
+- **Current Critical Path (`15.327 ns` delay: `6.348 ns` logic / `8.979 ns` routing, 34 levels):**
+  `ex_mem_reg[rd][3]/C` → forwarding mux (`fw_rs1`/`fw_rs2`) → 64-bit ALU (`CARRY4=20`) → `pc_next` mux → `toppc/pc_reg[61]/D`.
+- Unlike the single-cycle baseline (where the critical path began at `RAMB36E1` instruction fetch), the pipelined core's critical path is now pure **EX forwarding + 64-bit ALU/JALR → next-PC feedback**. Breaking this up (e.g., registering or simplifying the `jalr`/branch target path) is the main lever for closing 100 MHz in Phase 2.
+- **BRAM Budget Fit:** `unified_mem` uses **32 / 50** `RAMB36E1` tiles (0 LUTRAM), leaving **18 `RAMB36E1`** free for Phase 3 L1 I/D caches and GPU FIFOs per [docs/roadmap.md](docs/roadmap.md).
 
 ### Synthesis Findings Tracked for Phase 1–2
 
@@ -70,19 +95,20 @@ Batch synthesis (`make vivado-synth` running [vivado/synth.tcl](vivado/synth.tcl
 .
 ├── rtl/
 │   ├── include/
-│   │   └── cpu_defs.svh       # XLEN knob, alu_op_t, ctrl_t
+│   │   └── cpu_defs.svh       # XLEN knob, alu_op_t, ctrl_t, pipeline register structs
 │   ├── core/
-│   │   ├── top.sv             # Top-level datapath wiring core, LSU, and unified_mem
-│   │   ├── pc_reg.sv
+│   │   ├── top.sv             # Top-level 5-stage pipeline wiring core, LSU, forwarding, hazard_unit
+│   │   ├── pc_reg.sv          # PC register with stall enable
 │   │   ├── control_unit.sv
 │   │   ├── imm_gen.sv
-│   │   ├── regfile.sv
+│   │   ├── regfile.sv         # 32x64 regfile with WB->ID bypass (RAM32M inference)
 │   │   ├── alu.sv
 │   │   ├── branch_man.sv
-│   │   ├── lsu.sv
+│   │   ├── lsu.sv             # EX store request + MEM load alignment
+│   │   ├── hazard_unit.sv     # Load-use stall + EX redirect flush logic
 │   │   └── csr.sv
 │   ├── mem/
-│   │   └── unified_mem.sv     # 128 KiB dual-port 64-bit unified RAM
+│   │   └── unified_mem.sv     # 128 KiB dual-port 64-bit synchronous BRAM unified RAM
 │   └── periph/
 │       └── uart_sim.sv        # Console UART for simulation
 ├── tb/
@@ -116,18 +142,21 @@ Batch synthesis (`make vivado-synth` running [vivado/synth.tcl](vivado/synth.tcl
 ## Build, Lint & Test Commands
 
 ```bash
-# Verilator lint on main (0 errors; add -Wno-UNUSEDSIGNAL for unused if_addr bits)
+# Verilator lint on main (0 errors)
 make lint
-verilator --lint-only -Wall -Wno-UNUSEDSIGNAL -Irtl/include \
+verilator --lint-only -Wall -Wno-UNUSEDSIGNAL -Wno-SIMILARNAME -Irtl/include \
   rtl/core/pc_reg.sv rtl/core/control_unit.sv rtl/core/imm_gen.sv \
   rtl/core/regfile.sv rtl/core/alu.sv rtl/core/branch_man.sv \
-  rtl/core/csr.sv rtl/core/lsu.sv rtl/core/top.sv rtl/mem/unified_mem.sv --top-module top
+  rtl/core/csr.sv rtl/core/lsu.sv rtl/core/hazard_unit.sv \
+  rtl/core/top.sv rtl/mem/unified_mem.sv --top-module top
 
-# RV64I unit testbench (Verilator)
-verilator --binary -Wno-TIMESCALEMOD -Wno-UNUSEDSIGNAL -Irtl/include \
-  rtl/core/control_unit.sv rtl/core/imm_gen.sv rtl/core/alu.sv \
-  rtl/core/branch_man.sv rtl/core/lsu.sv rtl/core/csr.sv tb/tb_rv64i.sv \
-  --top-module tb_rv64i -Mdir sim/obj_rv64i -o sim_rv64i && ./sim/obj_rv64i/sim_rv64i
+# Pipelined RV64I sum 1..20 verification (Verilator)
+verilator --binary --timing -Wno-fatal -Irtl/include \
+  rtl/core/pc_reg.sv rtl/core/control_unit.sv rtl/core/imm_gen.sv \
+  rtl/core/regfile.sv rtl/core/alu.sv rtl/core/branch_man.sv \
+  rtl/core/csr.sv rtl/core/lsu.sv rtl/core/hazard_unit.sv \
+  rtl/core/top.sv rtl/mem/unified_mem.sv tb/tb_sum.sv \
+  --top-module tb_sum -Mdir sim/obj_pipe_sum -o sim_sum && ./sim/obj_pipe_sum/sim_sum
 
 # Official riscv-tests rv64ui-p-* suite (on branch sim/single-cycle-rv64i)
 git checkout sim/single-cycle-rv64i

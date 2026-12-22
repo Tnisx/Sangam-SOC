@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 -------------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version     : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date             : Tue Dec 15 02:59:43 2026
+| Date             : Tue Dec 22 23:41:10 2026
 | Host             : ZephyrusG14 running 64-bit CachyOS
 | Command          : report_power -file vivado/reports/power.rpt
 | Design           : top
@@ -30,14 +30,14 @@ Table of Contents
 ----------
 
 +--------------------------+--------------+
-| Total On-Chip Power (W)  | 0.440        |
+| Total On-Chip Power (W)  | 0.401        |
 | Design Power Budget (W)  | Unspecified* |
 | Power Budget Margin (W)  | NA           |
-| Dynamic (W)              | 0.368        |
-| Device Static (W)        | 0.073        |
+| Dynamic (W)              | 0.328        |
+| Device Static (W)        | 0.072        |
 | Effective TJA (C/W)      | 5.0          |
-| Max Ambient (C)          | 82.8         |
-| Junction Temperature (C) | 27.2         |
+| Max Ambient (C)          | 83.0         |
+| Junction Temperature (C) | 27.0         |
 | Confidence Level         | Medium       |
 | Setting File             | ---          |
 | Simulation Activity File | ---          |
@@ -49,22 +49,23 @@ Table of Contents
 1.1 On-Chip Components
 ----------------------
 
-+----------------+-----------+----------+-----------+-----------------+
-| On-Chip        | Power (W) | Used     | Available | Utilization (%) |
-+----------------+-----------+----------+-----------+-----------------+
-| Clocks         |     0.012 |        3 |       --- |             --- |
-| Slice Logic    |     0.062 |     7107 |       --- |             --- |
-|   LUT as Logic |     0.060 |     3694 |     20800 |           17.76 |
-|   CARRY4       |     0.001 |      132 |      8150 |            1.62 |
-|   F7/F8 Muxes  |    <0.001 |      611 |     32600 |            1.87 |
-|   Register     |    <0.001 |     2388 |     41600 |            5.74 |
-|   Others       |     0.000 |        8 |       --- |             --- |
-| Signals        |     0.061 |     5491 |       --- |             --- |
-| Block RAM      |     0.131 |       32 |        50 |           64.00 |
-| I/O            |     0.100 |      130 |       106 |          122.64 |
-| Static Power   |     0.073 |          |           |                 |
-| Total          |     0.440 |          |           |                 |
-+----------------+-----------+----------+-----------+-----------------+
++--------------------------+-----------+----------+-----------+-----------------+
+| On-Chip                  | Power (W) | Used     | Available | Utilization (%) |
++--------------------------+-----------+----------+-----------+-----------------+
+| Clocks                   |     0.013 |        3 |       --- |             --- |
+| Slice Logic              |     0.039 |     4465 |       --- |             --- |
+|   LUT as Logic           |     0.037 |     2751 |     20800 |           13.23 |
+|   CARRY4                 |     0.001 |      148 |      8150 |            1.82 |
+|   LUT as Distributed RAM |     0.001 |       88 |      9600 |            0.92 |
+|   Register               |    <0.001 |      888 |     41600 |            2.13 |
+|   F7/F8 Muxes            |    <0.001 |      127 |     32600 |            0.39 |
+|   Others                 |     0.000 |        8 |       --- |             --- |
+| Signals                  |     0.044 |     3860 |       --- |             --- |
+| Block RAM                |     0.131 |       32 |        50 |           64.00 |
+| I/O                      |     0.100 |      130 |       106 |          122.64 |
+| Static Power             |     0.072 |          |           |                 |
+| Total                    |     0.401 |          |           |                 |
++--------------------------+-----------+----------+-----------+-----------------+
 
 
 1.2 Power Supply Summary
@@ -73,7 +74,7 @@ Table of Contents
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
 | Source    | Voltage (V) | Total (A) | Dynamic (A) | Static (A) | Powerup (A) | Budget (A)  | Margin (A) |
 +-----------+-------------+-----------+-------------+------------+-------------+-------------+------------+
-| Vccint    |       1.000 |     0.268 |       0.257 |      0.011 |       NA    | Unspecified | NA         |
+| Vccint    |       1.000 |     0.228 |       0.217 |      0.011 |       NA    | Unspecified | NA         |
 | Vccaux    |       1.800 |     0.021 |       0.008 |      0.013 |       NA    | Unspecified | NA         |
 | Vcco33    |       3.300 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
 | Vcco25    |       2.500 |     0.000 |       0.000 |      0.000 |       NA    | Unspecified | NA         |
@@ -142,11 +143,11 @@ Table of Contents
 +----------+-----------+
 | Name     | Power (W) |
 +----------+-----------+
-| top      |     0.368 |
-|   topcsr |     0.002 |
-|   toppc  |     0.003 |
-|   topreg |     0.065 |
-|   topum  |     0.197 |
+| top      |     0.328 |
+|   topcsr |     0.010 |
+|   toppc  |     0.012 |
+|   topreg |     0.003 |
+|   topum  |     0.187 |
 +----------+-----------+
 
 
