@@ -119,7 +119,9 @@ Notes:
 ├── vivado/
 │   ├── synth.tcl
 │   └── reports/
-├── docs/roadmap.md
+├── docs/
+│   ├── sangam_cpu_rtl.pdf     # Vivado RTL schematic (vector)
+│   └── sangam_cpu_rtl.svg
 ├── gpu/README.md
 └── Makefile
 ```
@@ -152,6 +154,11 @@ python3 scripts/run_rv64ui.py
 make vivado-synth
 ```
 
-## Roadmap
+## Next Steps (GPU)
 
-See [docs/roadmap.md](docs/roadmap.md).
+With the 5-stage RV64I CPU and 128 KiB dual-port `unified_mem` in place (32/50 BRAM36 used, 18 free), next is building the GPU side to share that same memory:
+
+1. Define a minimal GPU command interface / ISA (command buffer pointer + draw/fill/blit ops) and test it with a software simulator in `gpu/`.
+2. Add a shared `valid`/`ready` bus arbiter in front of `unified_mem` Port A so CPU (later L1 I/D cache misses) and GPU share the 128 KiB RAM.
+3. Implement a minimal GPU RTL core writing into the framebuffer region (`0x10000 – 0x1FFFF`) directly from CPU-written buffers (zero-copy).
+4. Wire a VGA 2x/4x scanout controller to `unified_mem` Port B for live Basys 3 output.
