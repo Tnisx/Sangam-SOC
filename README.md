@@ -17,7 +17,7 @@ An RV64I (`XLEN=64`) RISC-V SoC targeting a 5-stage pipelined processor, L1 cach
   - [regfile.sv](rtl/core/regfile.sv), [pc_reg.sv](rtl/core/pc_reg.sv), [branch_man.sv](rtl/core/branch_man.sv): `XLEN`-parameterized 32×64-bit register file, PC register with `en`, and branch comparator
   - [csr.sv](rtl/core/csr.sv): Zicsr (`csrrw`, `csrrs`, `csrrc` and immediate variants) and basic M-mode trap support (`ecall`, `ebreak`, `mret`) with `mstatus`, `mtvec`, `mscratch`, `mepc`, `mcause`, `mtval`
 - **Unified Memory ([unified_mem.sv](rtl/mem/unified_mem.sv)):**
-  - 128 KiB dual-port RAM (`DATA_W=64`, `MEM_BYTES=131072`) with byte write strobes (`d_wstrb`), synchronous `always_ff` reads on Port A (`if_en`-gated instruction fetch) and Port B (data) for Artix-7 BRAM36 inference, hardware `.text` write-protection below `TEXT_END = 0x8000`, and 32-bit-to-64-bit `.hex` packing (with `` `ifndef SYNTHESIS `` `+HEX=` override for simulation)
+  - 128 KiB dual-port RAM (`DATA_W=64`, `MEM_BYTES=131072`) with byte write strobes (`d_wstrb`), synchronous `always_ff` reads on Port A (`if_en`-gated instruction fetch) and Port B (data) for Artix-7 BRAM36 inference, and hardware `.text` write-protection below `TEXT_END = 0x8000` (expects 64-bit packed `.hex` images; 32-bit `.hex` files can be packed 2 instructions per line with a tiny Python script)
 
 **Verification**
 - **5-Stage Pipeline (`main`):** `tb/tb_sum.sv` (`sum 1..20`) **PASS** under Verilator (`x8 = 210, x9 = 20, x19 = 20`) exercising back-to-back EX/MEM forwarding and 19 taken-branch flushes
@@ -41,29 +41,41 @@ An RV64I (`XLEN=64`) RISC-V SoC targeting a 5-stage pipelined processor, L1 cach
 
 Batch synthesis (`make vivado-synth` running [vivado/synth.tcl](vivado/synth.tcl)) targets Digilent Basys 3 (`xc7a35tcpg236-1`) with a 100 MHz (`10.000 ns`) clock constraint on `clk`.
 
-### RV64I Single-Cycle Baseline vs. RV64I 5-Stage Pipelined
+### 3-Way Comparison: RV32I Single-Cycle vs. RV64I Single-Cycle vs. RV64I 5-Stage Pipelined
 
-| Resource / Metric | RV64I Single-Cycle (Baseline) | RV64I 5-Stage Pipelined (`main`) | Change |
-|---|---:|---:|---|
-| **Slice LUTs** (total) | 3,694 (17.76%) | **2,839 (13.65%)** | **−855 (−23.1%)** |
-| **LUT as Logic** | 3,694 | 2,751 | −943 |
-| **LUT as Distributed RAM** | 0 | 88 (`RAM32M`) | +88 |
-| **Slice Registers (FFs)** | 2,388 (5.74%) | **888 (2.13%)** | **−1,500 (−62.8%)** |
-| **F7 / F8 Muxes** | 605 / 6 | **127 / 0** | **−79% / −100%** |
-| **Latches** | 0 | 0 | — |
-| **Block RAM (`RAMB36E1`)** | 32 / 50 (64.00%) | **32 / 50 (64.00%)** | — |
-| **DSPs** | 0 / 90 | 0 / 90 | — |
-| **Bonded IOBs** | 130 / 106 | 130 / 106 | — |
-| **WNS (Setup @ 100 MHz)** | −8.093 ns | **−5.431 ns** | **+2.662 ns** |
-| **TNS (Failing Endpoints)** | −10,199.251 ns (2,609 / 5,806) | **−2,493.119 ns (756 / 4,017)** | **−75.6% TNS** |
-| **WHS (Hold) / WPWS** | +0.176 ns / +4.500 ns | +0.056 ns / +3.750 ns | 0 failing |
-| **Implied Post-Synth $F_{\max}$** | ~55.3 MHz | **~64.8 MHz** | **+9.5 MHz (+17.2%)** |
-| **Critical Path Logic Levels** | 37 | **34** (`CARRY4=20`) | −3 levels |
-| **Vectorless Power @ 100 MHz** | 0.440 W (0.368 dyn + 0.073 stat) | **0.401 W (0.328 dyn + 0.072 stat)** | **−0.039 W (−8.9%)** |
+| Resource / Metric | RV32I Single-Cycle | RV64I Single-Cycle (Baseline) | RV64I 5-Stage Pipelined (`main`) |
+|---|---:|---:|---:|
+| **Memory Architecture** | Combinational `instr_mem` + `data_mem` | Sync BRAM `unified_mem` (128 KiB) | Sync BRAM `unified_mem` (128 KiB) |
+| **Fits on Basys 3 (`xc7a35t`)?** | **NO (696% LUTs)** | **Yes** | **Yes** |
+| **Slice LUTs** (total) | 144,847 (696.38%) | 3,694 (17.76%) | **2,839 (13.65%)** |
+| **LUT as Logic** | 144,847 | 3,694 | 2,751 |
+| **LUT as Distributed RAM** | 0 | 0 | 88 (`RAM32M`) |
+| **Slice Registers (FFs)** | 33,442 (80.39%) | 2,388 (5.74%) | **888 (2.13%)** |
+| **F7 / F8 Muxes** | 17,483 / 8,741 (107%) | 605 / 6 | **127 / 0** |
+| **Latches** | 0 | 0 | 0 |
+| **Block RAM (`RAMB36E1`)** | 0 / 50 (0.00%) | 32 / 50 (64.00%) | **32 / 50 (64.00%)** |
+| **DSPs** | 0 / 90 | 0 / 90 | 0 / 90 |
+| **Bonded IOBs** | 66 / 106 | 130 / 106 | 130 / 106 |
+| **WNS (Setup @ 100 MHz)** | −6.109 ns | −8.093 ns | **−5.431 ns** |
+| **TNS (Failing Endpoints)** | −219,381.6 ns (66,048) | −10,199.3 ns (2,609) | **−2,493.1 ns (756)** |
+| **WHS (Hold) / WPWS** | +0.236 ns / +4.500 ns | +0.176 ns / +4.500 ns | +0.056 ns / +3.750 ns |
+| **Implied Post-Synth $F_{\max}$** | ~62.1 MHz | ~55.3 MHz | **~64.8 MHz** |
+| **Vivado Synth Time** | 10m 49s | ~1m 15s | **1m 16s** |
+| **Vectorless Power @ 100 MHz** | 0.285 W *(no BRAM / unroutable)* | 0.440 W (0.368 dyn + 0.073 stat) | **0.401 W (0.328 dyn + 0.072 stat)** |
 
-> **Why did FFs and LUTs drop so much?** Removing `rst` from `regfile.sv` let Vivado infer **22 `RAM32M` distributed RAM primitives (88 LUTs, 0 FFs)** for the 32×64-bit register file instead of 2,048 flip-flops and large 32:1 mux trees (`F7`/`F8` muxes). Even after adding all 4 pipeline registers (`487` FFs in `top`), total FFs dropped **62.8%** and LUTs dropped **23.1%**.
+> **Why did RV32I Single-Cycle blow up to 144k LUTs and take 10+ minutes?** Its combinational `data_mem` cannot infer Artix-7 Block RAM (`RAMB36E1`), so Vivado synthesized the entire byte-addressed memory array as **33,442 flip-flops + giant LUT/MUXF7/MUXF8 trees** — nearly 7× larger than the Basys 3 FPGA! Switching to synchronous `always_ff` reads in `unified_mem.sv` cut LUTs by **51×** and FFs by **37×** while fitting **128 KiB** into `32 / 50` BRAM36 tiles.
 
-> **Note on RV32I Single-Cycle comparison:** A side-by-side Vivado run of the separate `RV32I Single Cycle` repo could not be included directly because its `instr_mem.sv` hardcodes `$readmemh("print.hex", ...)` (not found outside its `programs/` directory), causing Vivado to constant-fold the entire CPU away (down to 30 FFs). Its `instr_mem.sv` and `data_mem.sv` also use combinational reads rather than Artix-7 BRAM36 inference, so Phase 2 will add a parameterized comparison once needed.
+> **Why did RV64I FFs and LUTs drop from single-cycle to pipelined?** Removing `rst` from `regfile.sv` let Vivado infer **22 `RAM32M` distributed RAM primitives (88 LUTs, 0 FFs)** for the 32×64-bit register file instead of 2,048 flip-flops and 32:1 mux trees. Even after adding all 4 pipeline registers (`487` FFs in `top`), total FFs dropped **62.8%** and LUTs dropped **23.1%**.
+
+### Speed Benchmark: `sum 1..20` (63 dynamic instructions)
+
+| Core | Cycles | CPI | $T_{\min} = 1/F_{\max}$ | Wall-Clock Time |
+|---|---:|---:|---:|---:|
+| **RV32I Single-Cycle** *(doesn't fit Basys 3)* | 63 | 1.00 | 16.109 ns | 1,014.9 ns |
+| **RV64I Single-Cycle** *(Dec 15 baseline)* | 63 | 1.00 | 18.093 ns | 1,139.9 ns |
+| **RV64I 5-Stage Pipelined** (`main`) | 105 | 1.67 | **15.431 ns** | 1,620.3 ns |
+
+A tight 3-instruction loop with a taken branch every 3rd instruction is the **worst case** for a 2-cycle EX-stage branch penalty (5 cycles per 3 instructions = CPI `1.67`). On straight-line code or longer loops, the pipelined core runs near **CPI ≈ 1.0** at **64.8 MHz** (**~17% faster** than RV64I single-cycle right now, and even faster once the EX `alu → pc_next` critical path is optimized toward 100 MHz).
 
 ### Hierarchical Utilization (RV64I 5-Stage Pipelined — [utilization_hier.rpt](vivado/reports/utilization_hier.rpt))
 
