@@ -123,15 +123,6 @@ always_comb begin
         // Branch instructions (BEQ, BNE, BLT, BGE, BLTU, BGEU)
         7'b1100011: begin
             ctrl.branch = 1'b1;
-            case (funct3)
-                3'b000: ctrl.alu_op = ALU_SUB;  // BEQ
-                3'b001: ctrl.alu_op = ALU_SUB;  // BNE
-                3'b100: ctrl.alu_op = ALU_SLT;  // BLT
-                3'b101: ctrl.alu_op = ALU_SLT;  // BGE
-                3'b110: ctrl.alu_op = ALU_SLTU; // BLTU
-                3'b111: ctrl.alu_op = ALU_SLTU; // BGEU
-                default: ;
-            endcase
         end
 
         // JAL (Jump and Link)

@@ -6,7 +6,7 @@ module tb_rv64i;
 logic            clk, rst;
 logic [31:0]     instr;
 logic [XLEN-1:0] pc, a, b, imm_ext, alu_res;
-logic            zero, branch_cond;
+logic            branch_cond;
 ctrl_t           ctrl;
 
 // LSU signals
@@ -40,14 +40,13 @@ alu u_alu (
     .b      (ctrl.alu_src ? imm_ext : b),
     .op     (ctrl.alu_op),
     .word_op(ctrl.word_op),
-    .result (alu_res),
-    .zero   (zero)
+    .result (alu_res)
 );
 
 branch_man u_branch (
     .in         (instr[14:12]),
-    .zero       (zero),
-    .result     (alu_res[0]),
+    .rs1        (a),
+    .rs2        (b),
     .branch_cond(branch_cond)
 );
 

@@ -20,7 +20,7 @@ module hazard_unit (
  
  logic load_use_stall;
  assign load_use_stall = (id_ex_valid && id_ex_mem_to_reg && (id_ex_rd != 5'd0) 
-                          && (id_ex_rd==id_rs1 || id_ex_rd==id_rs2) && if_id_valid);// EX is writing on register that IF/ID needs so stall will happen
+                          && (id_ex_rd==id_rs1 || id_ex_rd==id_rs2) && if_id_valid);// LOAD in EX and IF/ID wants the register with LOAD so 1 cycle stall
 
 
  assign pc_en       = ex_redirect || !load_use_stall;
