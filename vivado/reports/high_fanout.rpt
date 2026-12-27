@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Tue Dec 22 23:41:06 2026
+| Date         : Mon Dec 28 02:35:49 2026
 | Host         : ZephyrusG14 running 64-bit CachyOS
 | Command      : report_high_fanout_nets -max_nets 15 -file vivado/reports/high_fanout.rpt
 | Design       : top
@@ -14,24 +14,24 @@ High Fan-out Nets Information
 1. Summary
 ----------
 
-+-------------------------------------------+--------+-------------+
-| Net Name                                  | Fanout | Driver Type |
-+-------------------------------------------+--------+-------------+
-| rst_IBUF                                  |    429 | IBUF        |
-| topum/id_ex                               |    273 | LUT3        |
-| id_ex_reg[ctrl][alu_op_n_0_][1]           |    186 | FDRE        |
-| mem_wb_reg[rd][3]                         |    183 | FDRE        |
-| mem_wb_reg[rd][4]                         |    183 | FDRE        |
-| mem_wb_reg[rd][1]                         |    183 | FDRE        |
-| mem_wb_reg[rd][0]                         |    183 | FDRE        |
-| mem_wb_reg[rd][2]                         |    183 | FDRE        |
-| topreg/p_2_in                             |    178 | LUT6        |
-| topum/result_debug_OBUF[63]_inst_i_48_n_0 |    156 | LUT3        |
-| id_ex_reg[ctrl][alu_op_n_0_][0]           |    144 | FDRE        |
-| topum/E[0]                                |    142 | LUT6        |
-| topum/result_debug_OBUF[63]_inst_i_50_n_0 |    140 | LUT3        |
-| id_ex_reg[rs2][0]                         |    137 | FDRE        |
-| id_ex_reg[ctrl][alu_op][0]_rep_n_0        |    135 | FDRE        |
-+-------------------------------------------+--------+-------------+
++------------------------------------------+--------+-------------+
+| Net Name                                 | Fanout | Driver Type |
++------------------------------------------+--------+-------------+
+| rst_IBUF                                 |    430 | IBUF        |
+| topum/id_ex                              |    277 | LUT3        |
+| topum/result_debug_OBUF[5]_inst_i_14_n_0 |    191 | LUT6        |
+| topum/result_debug_OBUF[8]_inst_i_12_n_0 |    187 | LUT6        |
+| mem_wb_reg[rd][1]                        |    182 | FDRE        |
+| mem_wb_reg[rd][0]                        |    182 | FDRE        |
+| mem_wb_reg[rd][2]                        |    182 | FDRE        |
+| mem_wb_reg[rd][4]                        |    182 | FDRE        |
+| mem_wb_reg[rd][3]                        |    182 | FDRE        |
+| topreg/p_2_in                            |    178 | LUT6        |
+| id_ex_reg[ctrl][word_op_n_0_]            |    153 | FDRE        |
+| id_ex_reg[ctrl][alu_op_n_0_][3]          |    144 | FDRE        |
+| id_ex_reg[rs2][0]                        |    138 | FDRE        |
+| id_ex_reg[ctrl][alu_op_n_0_][2]          |    136 | FDRE        |
+| id_ex_reg[funct_n_0_3][1]                |    128 | FDRE        |
++------------------------------------------+--------+-------------+
 
 

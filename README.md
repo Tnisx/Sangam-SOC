@@ -8,7 +8,7 @@ Implemented:
 - 5-stage pipeline (`IF -> ID -> EX -> MEM -> WB`) in [top.sv](rtl/core/top.sv) with pipeline register structs (`if_id`, `id_ex`, `ex_mem`, `mem_wb`) in [cpu_defs.svh](rtl/include/cpu_defs.svh).
 - Data forwarding: WB -> ID bypass in [regfile.sv](rtl/core/regfile.sv) (reset removed so Vivado infers `RAM32M` distributed RAM), plus EX/MEM -> EX (excluding loads) and MEM/WB -> EX forwarding in [top.sv](rtl/core/top.sv).
 - Hazard unit ([hazard_unit.sv](rtl/core/hazard_unit.sv)): load-use stalls (holds `pc`, `if_en`, `if_id` and injects a bubble into `id_ex`) and EX-stage redirect flushes (`jal`, `jalr`, taken branches, `ecall`, `ebreak`, `mret`).
-- RV64I datapath: [alu.sv](rtl/core/alu.sv) (64-bit ops, 6-bit shifts, `*W` ops), [imm_gen.sv](rtl/core/imm_gen.sv), [control_unit.sv](rtl/core/control_unit.sv), [branch_man.sv](rtl/core/branch_man.sv), [pc_reg.sv](rtl/core/pc_reg.sv), and [csr.sv](rtl/core/csr.sv) (Zicsr + `ecall`/`ebreak`/`mret`).
+- RV64I datapath: [alu.sv](rtl/core/alu.sv) (64-bit ops, 6-bit shifts, `*W` ops; `zero` output removed), [imm_gen.sv](rtl/core/imm_gen.sv), [control_unit.sv](rtl/core/control_unit.sv), [branch_man.sv](rtl/core/branch_man.sv) (dedicated EX-stage comparator on forwarded `rs1`/`rs2`, independent of the ALU), [pc_reg.sv](rtl/core/pc_reg.sv), and [csr.sv](rtl/core/csr.sv) (Zicsr + `ecall`/`ebreak`/`mret`).
 - Split LSU ([lsu.sv](rtl/core/lsu.sv)): store byte-lane shifting and `d_wstrb` in EX, load alignment/sign-extension in MEM (`LB`/`LBU`/`LH`/`LHU`/`LW`/`LWU`/`LD`).
 - Unified memory ([unified_mem.sv](rtl/mem/unified_mem.sv)): 128 KiB dual-port 64-bit RAM with synchronous `always_ff` reads on Port A (`if_en`-gated) and Port B, write-protection below `TEXT_END = 0x8000`, and `$readmemh(HEX_FILE, ram, ...)`. Expects 64-bit packed `.hex` files (2 instructions per line, LSB first).
 
@@ -40,43 +40,58 @@ Synthesis runs via `make vivado-synth` ([vivado/synth.tcl](vivado/synth.tcl)) wi
 |---|---:|---:|---:|
 | Memory | Combinational `instr_mem` + `data_mem` | Sync BRAM `unified_mem` (128 KiB) | Sync BRAM `unified_mem` (128 KiB) |
 | Fits Basys 3 (`xc7a35t`) | No (696% LUTs) | Yes | Yes |
-| Slice LUTs | 144,847 (696.38%) | 3,694 (17.76%) | 2,839 (13.65%) |
-| LUT as Logic | 144,847 | 3,694 | 2,751 |
+| Slice LUTs | 144,847 (696.38%) | 3,694 (17.76%) | 3,214 (15.45%) |
+| LUT as Logic | 144,847 | 3,694 | 3,126 |
 | LUT as Distributed RAM | 0 | 0 | 88 (`RAM32M`) |
-| Slice FFs | 33,442 (80.39%) | 2,388 (5.74%) | 888 (2.13%) |
-| F7 / F8 Muxes | 17,483 / 8,741 | 605 / 6 | 127 / 0 |
+| Slice FFs | 33,442 (80.39%) | 2,388 (5.74%) | 892 (2.14%) |
+| F7 / F8 Muxes | 17,483 / 8,741 | 605 / 6 | 11 / 0 |
 | Latches | 0 | 0 | 0 |
 | Block RAM (`RAMB36E1`) | 0 / 50 | 32 / 50 (64%) | 32 / 50 (64%) |
 | DSPs | 0 / 90 | 0 / 90 | 0 / 90 |
 | Bonded IOBs | 66 / 106 | 130 / 106 | 130 / 106 |
-| WNS @ 100 MHz | -6.109 ns | -8.093 ns | -5.431 ns |
-| TNS (failing / total) | -219,381.6 ns (66,048 / 66,908) | -10,199.3 ns (2,609 / 5,806) | -2,493.1 ns (756 / 4,017) |
-| WHS / WPWS | +0.236 ns / +4.500 ns | +0.176 ns / +4.500 ns | +0.056 ns / +3.750 ns |
-| Post-synth Fmax | ~62.1 MHz | ~55.3 MHz | ~64.8 MHz |
-| Synth time | 10m 49s | ~1m 15s | 1m 16s |
-| Power @ 100 MHz (est.) | 0.285 W (no BRAM) | 0.440 W | 0.401 W |
+| WNS @ 100 MHz | -6.109 ns | -8.093 ns | -3.813 ns |
+| TNS (failing / total) | -219,381.6 ns (66,048 / 66,908) | -10,199.3 ns (2,609 / 5,806) | -473.9 ns (974 / 4,025) |
+| WHS / WPWS | +0.236 ns / +4.500 ns | +0.176 ns / +4.500 ns | +0.059 ns / +3.750 ns |
+| Post-synth Fmax | ~62.1 MHz | ~55.3 MHz | ~72.4 MHz |
+| Synth time | 10m 49s | ~1m 15s | ~41 s |
+| Power @ 100 MHz (est.) | 0.285 W (no BRAM) | 0.440 W | 0.410 W |
 
 Notes:
 - The RV32I single-cycle repo uses combinational `data_mem`, so Vivado cannot infer BRAM and maps the array to flip-flops and mux trees (144,847 LUTs, 33,442 FFs).
 - Moving to synchronous BRAM in `unified_mem.sv` fits 128 KiB into 32/50 `RAMB36E1` tiles, leaving 18 tiles for caches and GPU FIFOs.
-- Removing `rst` from `regfile.sv` let Vivado infer 22 `RAM32M` distributed RAMs (88 LUTs, 0 FFs) instead of 2,048 FFs + 32:1 mux trees. That is why total FFs dropped from 2,388 to 888 even with the 4 pipeline registers (487 FFs).
+- Removing `rst` from `regfile.sv` let Vivado infer 22 `RAM32M` distributed RAMs (88 LUTs, 0 FFs) instead of 2,048 FFs + 32:1 mux trees. That is why total FFs dropped from 2,388 to 892 even with the 4 pipeline registers (491 FFs).
+- Moving the branch comparator out of `alu.sv` into `branch_man.sv` (EX stage, comparing `fw_rs1`/`fw_rs2` directly) raised post-synth Fmax from **64.8 MHz → 72.4 MHz (+11.7%)** and cut TNS by **81%** (`-2,493.1 ns → -473.9 ns`), at the cost of `+375` LUTs (`2,839 → 3,214`) for the dedicated 64-bit comparator (while dropping F7 muxes from `127 → 11`).
 
 ### Hierarchical Utilization (`main`, [utilization_hier.rpt](vivado/reports/utilization_hier.rpt))
 
 | Instance | Module | Total LUTs | Logic LUTs | LUTRAMs | FFs | `RAMB36E1` |
 |---|---|---:|---:|---:|---:|---:|
-| `top` | `(top)` | 2,839 | 2,751 | 88 | 888 | 32 |
-| `(top)` | pipeline regs | 0 | 0 | 0 | 487 | 0 |
-| `topcsr` | `csr` | 573 | 573 | 0 | 322 | 0 |
-| `toppc` | `pc_reg` | 345 | 345 | 0 | 78 | 0 |
+| `top` | `(top)` | 3,214 | 3,126 | 88 | 892 | 32 |
+| `(top)` | pipeline regs | 1 | 1 | 0 | 491 | 0 |
+| `topcsr` | `csr` | 748 | 748 | 0 | 322 | 0 |
+| `toppc` | `pc_reg` | 364 | 364 | 0 | 78 | 0 |
 | `topreg` | `regfile` | 89 | 1 | 88 | 0 | 0 |
-| `topum` | `unified_mem` | 1,796 | 1,796 | 0 | 1 | 32 |
+| `topum` | `unified_mem` | 1,976 | 1,976 | 0 | 1 | 32 |
 
 ### Critical Path (`main`, [timing_paths.rpt](vivado/reports/timing_paths.rpt))
 
-- Delay: 15.327 ns (6.348 ns logic, 8.979 ns routing), 34 levels (`CARRY4=20`).
-- Path: `ex_mem_reg[rd][3]/C` -> forwarding mux (`fw_rs1`/`fw_rs2`) -> 64-bit ALU -> `pc_next` mux -> `toppc/pc_reg[61]/D`.
-- The critical path is now EX forwarding + 64-bit ALU/JALR feeding `pc_next` rather than BRAM fetch.
+#### Why the old worst path was 34 levels (`15.327 ns`, ~64.8 MHz)
+Before moving the comparator out of `alu.sv`, branches waited behind the entire ALU and fed straight into the PC target adder:
+- **Path:** `ex_mem_reg[rd][3]/C` → `toppc/pc_reg[61]/D` (`34` levels, `CARRY4=20`, `6.348 ns` logic + `8.979 ns` routing)
+  1. **EX forwarding select/mux** (`4` LUTs: `LUT5 → LUT6 → LUT5 → LUT3`) — compares `ex_mem.rd == id_ex.rs` and picks forwarded operands.
+  2. **ALU result `[29]`** (`6` levels: `LUT5 → LUT6 → LUT3 → LUT6 → MUXF7 → LUT6`).
+  3. **64-bit `zero` flag detection** (`6` levels: `LUT3` → `4× CARRY4` → `LUT4`) — checks `result == 64'd0` through a carry-chain reduction.
+  4. **Branch decision → `pc_next` mux** (`2` LUTs: `LUT6 → LUT6`).
+  5. **64-bit `pc_next` adder** (`16× CARRY4` up to bit 61, `topcsr/pc_reg[3..63]_i_1`) — Vivado folded the target select into a shared 64-bit adder chain driven by the branch decision.
+
+#### New worst path: 24 levels (`13.101 ns`, ~72.4 MHz)
+With `branch_man.sv` comparing `fw_rs1`/`fw_rs2` in parallel with the ALU (and `zero` removed from `alu.sv`), the branch-to-PC path is no longer the bottleneck:
+- **Path:** `id_ex_reg[rs2][2]/C` → `topum/ram_reg_0_0/WEA[0]` (`24` levels, `CARRY4=12`, `4.717 ns` logic + `8.384 ns` routing)
+  1. **EX forwarding select** (`2` LUTs: `LUT4 → LUT6`, fanout `127`).
+  2. **Operand prep / forwarding mux** (`4` LUTs: `LUT4 → LUT5 → LUT2 → LUT1`).
+  3. **64-bit ALU address adder** (`11× CARRY4` + `3` LUTs: `LUT6 → LUT6 → LUT3`) — computes `d_addr[57]`.
+  4. **`unified_mem` bounds check** (`1` `LUT2` + `1` `CARRY4`) — computes `d_inram` (`d_addr < MEM_BYTES`).
+  5. **BRAM write-enable gating** (`2` LUTs: `LUT4 → LUT6`) → `RAMB36E1/WEA[0]` (`0.532 ns` setup).
 
 ### Speed Test: `sum 1..20` (63 dynamic instructions)
 
@@ -84,9 +99,9 @@ Notes:
 |---|---:|---:|---:|---:|
 | RV32I Single-Cycle (does not fit Basys 3) | 63 | 1.00 | 16.109 ns | 1,014.9 ns |
 | RV64I Single-Cycle (Dec 15) | 63 | 1.00 | 18.093 ns | 1,139.9 ns |
-| RV64I 5-Stage Pipelined (`main`) | 105 | 1.67 | 15.431 ns | 1,620.3 ns |
+| RV64I 5-Stage Pipelined (`main`) | 105 | 1.67 | 13.813 ns | 1,450.4 ns |
 
-`sum 1..20` is a 3-instruction loop with a taken branch every 3rd instruction, which is the worst case for a 2-cycle EX branch penalty (5 cycles per 3 instructions). On code with fewer back-to-back taken branches, the pipelined core runs closer to CPI 1.0 at 64.8 MHz.
+`sum 1..20` is a 3-instruction loop with a taken branch every 3rd instruction, which is the worst case for a 2-cycle EX branch penalty (5 cycles per 3 instructions). On code with fewer back-to-back taken branches, the pipelined core runs closer to CPI 1.0 at 72.4 MHz.
 
 ### Open Synthesis Findings
 
