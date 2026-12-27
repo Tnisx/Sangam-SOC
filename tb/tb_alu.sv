@@ -8,15 +8,13 @@ alu_op_t         op;
 logic            word_op;
 logic [XLEN-1:0] result;
 logic            clk;
-logic            zero;
 
 alu dut (
     .a      (a),
     .b      (b),
     .op     (op),
     .word_op(word_op),
-    .result (result),
-    .zero   (zero)
+    .result (result)
 );
 
 always #5 clk = ~clk;

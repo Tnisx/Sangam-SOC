@@ -20,7 +20,6 @@ logic [31:0]         instr;
 
 // Control / Branch
 ctrl_t               ctrl;
-logic                zero;
 logic                branch_cond;
 logic                branch_taken;
 
@@ -113,14 +112,13 @@ alu topalu (
     .b      (id_ex.ctrl.alu_src ? id_ex.imm_ext: fw_rs2),
     .op     (id_ex.ctrl.alu_op),
     .word_op(id_ex.ctrl.word_op),
-    .result (result),
-    .zero   (zero)
+    .result (result)
 );
 
 branch_man topbranch (
     .in         (id_ex.funct3),
-    .zero       (zero),
-    .result     (result[0]),
+    .rs1        (fw_rs1),
+    .rs2        (fw_rs2),
     .branch_cond(branch_cond)
 );
 

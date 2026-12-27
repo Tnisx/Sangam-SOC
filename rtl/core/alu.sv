@@ -5,8 +5,7 @@ module alu (
     input  logic [XLEN-1:0] b,
     input  alu_op_t     op,
     input  logic        word_op,
-    output logic [XLEN-1:0] result,
-    output logic        zero
+    output logic [XLEN-1:0] result
 );
 
 logic [31:0] res32;
@@ -39,7 +38,5 @@ always_comb begin
         endcase
     end
 end
-
-assign zero = (result == XLEN'(0));
 
 endmodule
