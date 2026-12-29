@@ -29,6 +29,7 @@ logic [XLEN-1:0]     result;
 logic [XLEN-1:0]     auipc_val;
 logic [XLEN-1:0]     ex_pc_4, ex_val;
 logic [XLEN-1:0]     fw_rs1,fw_rs2;
+
 // CSR / Trap
 logic [XLEN-1:0]     csr_rdata;
 logic [XLEN-1:0]     mtvec, mepc;
@@ -60,6 +61,7 @@ pc_reg toppc (
     .pc     (pc)
 );
 
+// Unified memory: Port A = IF fetch, Port B = EX request / MEM data return
 unified_mem #(.HEX_FILE(HEX_FILE)) topum (
     .if_en   (if_en),
     .clk     (clk),
@@ -72,8 +74,10 @@ unified_mem #(.HEX_FILE(HEX_FILE)) topum (
     .d_rdata (d_rdata)
 );
 
+
 // ID stage (Decode)
 assign auipc_val=if_id.pc+imm_ext;
+
 imm_gen topgen (
     .instr  (instr),
     .imm_ext(imm_ext)
@@ -99,13 +103,35 @@ regfile topreg (
     .rdata2(rdata2)
 );
 
+
 // EX stage (Execute)
+// Forwarding
+always_comb begin
+//rs1
+if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs1) )
+    fw_rs1 = ex_mem.ex_val;
+else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs1))
+    fw_rs1 = mem_wb.wb_data;
+else
+    fw_rs1 = id_ex.rdata1;
+
+//rs2
+if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs2) )
+    fw_rs2 = ex_mem.ex_val;
+else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs2))
+    fw_rs2= mem_wb.wb_data;
+else
+    fw_rs2 = id_ex.rdata2;
+end
+
+assign ex_addr      = fw_rs1 +id_ex.imm_ext;
 assign ex_pc_4      = id_ex.pc + XLEN'(4);
 assign ex_val       = id_ex.ctrl.csr_en                   ? csr_rdata     :
                       (id_ex.ctrl.jal || id_ex.ctrl.jalr) ? ex_pc_4       :
                       id_ex.ctrl.lui                      ? id_ex.imm_ext :
                       id_ex.ctrl.auipc                    ? id_ex.target  :
                                                             result;
+
 alu topalu (
     .a      (fw_rs1),
     .b      (id_ex.ctrl.alu_src ? id_ex.imm_ext: fw_rs2),
@@ -139,6 +165,14 @@ csr topcsr (
 );
 
 assign branch_taken = id_ex.valid && id_ex.ctrl.branch && branch_cond;
+assign ex_redirect = id_ex.valid && (
+        id_ex.ctrl.jal    ||
+        id_ex.ctrl.jalr   ||
+        branch_taken      ||
+        id_ex.ctrl.ecall  ||
+        id_ex.ctrl.ebreak ||
+        id_ex.ctrl.mret
+    );
 
 always_comb begin
     if (id_ex.valid && id_ex.ctrl.jal)
@@ -155,8 +189,8 @@ always_comb begin
         pc_next = pc_4;
 end
 
-// MEM stage (Memory)
-assign ex_addr = fw_rs1 +id_ex.imm_ext;
+
+// EX/MEM stage (Load/Store Unit)
 lsu toplsu (
     // EX-stage: store request + byte offset
     .ex_mem_write    (id_ex.valid && id_ex.ctrl.mem_write),
@@ -178,8 +212,28 @@ lsu toplsu (
     .rdata           (mem_rdata)
 );
 
+
+// Hazard Unit
+hazard_unit tophazard (
+    .if_id_valid(if_id.valid),
+    .id_rs1(instr[19:15]),
+    .id_rs2(instr[24:20]),
+    .id_ex_valid(id_ex.valid),
+    .id_ex_mem_to_reg(id_ex.ctrl.mem_to_reg),
+    .id_ex_rd(id_ex.rd),
+    .ex_redirect(ex_redirect),
+    .pc_en(pc_en),
+    .if_en(if_en),
+    .if_id_en(if_id_en),
+    .if_id_flush(if_id_flush),
+    .id_ex_flush(id_ex_flush)
+);
+
+
+// Debug Outputs
 assign pc_debug     = pc;
 assign result_debug = result;
+
 
 // Pipeline Flow
 always_ff@(posedge clk)begin : PipelineFlow
@@ -191,38 +245,35 @@ if(rst)begin
 end
 
 else begin
-	    // IF -> IF/ID
-if (if_id_flush) begin
-	if_id <= '0;
-end 
-else if (if_id_en) begin
-    if_id.valid <= 1'b1;
-    if_id.pc    <= pc;
-end
+    // IF -> IF/ID
+    if (if_id_flush) begin
+        if_id <= '0;
+    end
+    else if (if_id_en) begin
+        if_id.valid <= 1'b1;
+        if_id.pc    <= pc;
+    end
 
     // ID -> ID/EX
-if (id_ex_flush) begin
-id_ex <= '0;
-end
+    if (id_ex_flush) begin
+        id_ex <= '0;
+    end
+    else begin
+        id_ex.valid<=if_id.valid;
+        id_ex.pc<=if_id.pc;
+        id_ex.rdata1<=rdata1;
+        id_ex.rdata2<=rdata2;
+        id_ex.imm_ext<=imm_ext;
+        id_ex.target<=auipc_val;
+        id_ex.rs1<=instr[19:15];
+        id_ex.rs2<=instr[24:20];
+        id_ex.rd<=instr[11:7];
+        id_ex.funct3<=instr[14:12];
+        id_ex.csr_addr<=instr[31:20];
+        id_ex.ctrl<=ctrl;
+    end
 
-else begin
-
-    //IF->ID
-    id_ex.valid<=if_id.valid;
-    id_ex.pc<=if_id.pc;
-    id_ex.rdata1<=rdata1;
-    id_ex.rdata2<=rdata2;
-    id_ex.imm_ext<=imm_ext;
-    id_ex.target<=auipc_val;
-    id_ex.rs1<=instr[19:15];
-    id_ex.rs2<=instr[24:20];
-    id_ex.rd<=instr[11:7];
-    id_ex.funct3<=instr[14:12];
-    id_ex.csr_addr<=instr[31:20];
-    id_ex.ctrl<=ctrl;
-end
-
-    //ID->EX
+    // EX -> EX/MEM
     ex_mem.valid<=id_ex.valid;
     ex_mem.we<=id_ex.ctrl.we;
     ex_mem.mem_to_reg<=id_ex.ctrl.mem_to_reg;
@@ -232,57 +283,12 @@ end
     ex_mem.byte_off<=ex_byte_off;
     ex_mem.rd<=id_ex.rd;
 
-    // EX->MEM
+    // MEM -> MEM/WB
     mem_wb.valid<=ex_mem.valid;
     mem_wb.we<=ex_mem.we;
     mem_wb.wb_data<=ex_mem.mem_to_reg ? mem_rdata : ex_mem.ex_val;
     mem_wb.rd<=ex_mem.rd;
 end
 end
-// Forwarding
-
-always_comb begin
-//rs1
-if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs1) )
- fw_rs1 = ex_mem.ex_val;
-else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs1))
- fw_rs1 = mem_wb.wb_data;
-else
-fw_rs1 = id_ex.rdata1;
-
-//rs2
-if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs2) )
- fw_rs2 = ex_mem.ex_val;
-else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs2))
- fw_rs2= mem_wb.wb_data;
-else
-fw_rs2 = id_ex.rdata2;
-
-end
-
-// Hazard Unit
-assign ex_redirect = id_ex.valid && (
-        id_ex.ctrl.jal    ||
-        id_ex.ctrl.jalr   ||
-	    branch_taken      ||
-	    id_ex.ctrl.ecall  ||
-        id_ex.ctrl.ebreak ||
-        id_ex.ctrl.mret
-    );
-hazard_unit tophazard (
-     .if_id_valid(if_id.valid),
-     .id_rs1(instr[19:15]),
-     .id_rs2(instr[24:20]),
-     .id_ex_valid(id_ex.valid),
-     .id_ex_mem_to_reg(id_ex.ctrl.mem_to_reg),
-     .id_ex_rd(id_ex.rd),
-     .ex_redirect(ex_redirect),
-     .pc_en(pc_en),
-     .if_en(if_en),
-     .if_id_en(if_id_en),
-     .if_id_flush(if_id_flush),
-     .id_ex_flush(id_ex_flush)
-);
-
 
 endmodule
