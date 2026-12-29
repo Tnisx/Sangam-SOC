@@ -45,6 +45,7 @@ typedef struct packed {
     logic [XLEN-1:0] rdata1;      // rs1 value (after WB->ID bypass)
     logic [XLEN-1:0] rdata2;      // rs2 value (after WB->ID bypass)
     logic [XLEN-1:0] imm_ext;
+    logic [XLEN-1:0] target;
     logic [4:0]      rs1;         // Needed in EX for forwarding & CSR uimm/x0 check
     logic [4:0]      rs2;         // Needed in EX for forwarding & store data
     logic [4:0]      rd;

@@ -27,7 +27,7 @@ logic                branch_taken;
 logic [XLEN-1:0]     rdata1, rdata2, imm_ext;
 logic [XLEN-1:0]     result;
 logic [XLEN-1:0]     auipc_val;
-logic [XLEN-1:0]     ex_pc_4, ex_auipc_val, ex_val;
+logic [XLEN-1:0]     ex_pc_4, ex_val;
 logic [XLEN-1:0]     fw_rs1,fw_rs2;
 // CSR / Trap
 logic [XLEN-1:0]     csr_rdata;
@@ -35,7 +35,7 @@ logic [XLEN-1:0]     mtvec, mepc;
 
 // Memory / LSU
 logic                d_we;
-logic [XLEN-1:0]     d_addr, d_wdata, d_rdata;
+logic [XLEN-1:0]     d_addr, d_wdata, d_rdata,ex_addr;
 logic [(XLEN/8)-1:0] d_wstrb;
 logic [XLEN-1:0]     mem_rdata;
 logic [2:0]          ex_byte_off;
@@ -73,6 +73,7 @@ unified_mem #(.HEX_FILE(HEX_FILE)) topum (
 );
 
 // ID stage (Decode)
+assign auipc_val=if_id.pc+imm_ext;
 imm_gen topgen (
     .instr  (instr),
     .imm_ext(imm_ext)
@@ -99,13 +100,11 @@ regfile topreg (
 );
 
 // EX stage (Execute)
-assign auipc_val = pc + imm_ext;
 assign ex_pc_4      = id_ex.pc + XLEN'(4);
-assign ex_auipc_val = id_ex.pc + id_ex.imm_ext;
 assign ex_val       = id_ex.ctrl.csr_en                   ? csr_rdata     :
                       (id_ex.ctrl.jal || id_ex.ctrl.jalr) ? ex_pc_4       :
                       id_ex.ctrl.lui                      ? id_ex.imm_ext :
-                      id_ex.ctrl.auipc                    ? ex_auipc_val  :
+                      id_ex.ctrl.auipc                    ? id_ex.target  :
                                                             result;
 alu topalu (
     .a      (fw_rs1),
@@ -143,11 +142,11 @@ assign branch_taken = id_ex.valid && id_ex.ctrl.branch && branch_cond;
 
 always_comb begin
     if (id_ex.valid && id_ex.ctrl.jal)
-        pc_next = id_ex.pc + id_ex.imm_ext;
+        pc_next = id_ex.target;
     else if (id_ex.valid && id_ex.ctrl.jalr)
-        pc_next = {result[XLEN-1:1], 1'b0};
+        pc_next = {ex_addr[XLEN-1:1], 1'b0};
     else if (branch_taken)
-        pc_next = id_ex.pc + id_ex.imm_ext;
+        pc_next = id_ex.target;
     else if (id_ex.valid && (id_ex.ctrl.ecall || id_ex.ctrl.ebreak))
         pc_next = mtvec;
     else if (id_ex.valid && id_ex.ctrl.mret)
@@ -157,11 +156,12 @@ always_comb begin
 end
 
 // MEM stage (Memory)
+assign ex_addr = fw_rs1 +id_ex.imm_ext;
 lsu toplsu (
     // EX-stage: store request + byte offset
     .ex_mem_write    (id_ex.valid && id_ex.ctrl.mem_write),
     .ex_lsmem        (id_ex.ctrl.lsmem),
-    .ex_addr         (result),
+    .ex_addr         (ex_addr),
     .ex_wdata        (fw_rs2),
     .ex_byte_off     (ex_byte_off),
     // Unified memory Port B
@@ -213,6 +213,7 @@ else begin
     id_ex.rdata1<=rdata1;
     id_ex.rdata2<=rdata2;
     id_ex.imm_ext<=imm_ext;
+    id_ex.target<=auipc_val;
     id_ex.rs1<=instr[19:15];
     id_ex.rs2<=instr[24:20];
     id_ex.rd<=instr[11:7];

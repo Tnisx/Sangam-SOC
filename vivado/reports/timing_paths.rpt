@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Mon Dec 28 02:35:49 2026
+| Date         : Tue Dec 29 19:59:04 2026
 | Host         : ZephyrusG14 running 64-bit CachyOS
 | Command      : report_timing -max_paths 5 -sort_by slack -path_type full_clock_expanded -file vivado/reports/timing_paths.rpt
 | Design       : top
@@ -12,16 +12,16 @@ Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanc
 
 Timing Report
 
-Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
-  Source:                 id_ex_reg[rs2][2]/C
+Slack (VIOLATED) :        -1.054ns  (required time - arrival time)
+  Source:                 ex_mem_reg[rd][3]/C
                             (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Destination:            topum/ram_reg_0_0/WEA[0]
                             (rising edge-triggered cell RAMB36E1 clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             sys_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
-  Data Path Delay:        13.101ns  (logic 4.717ns (36.006%)  route 8.384ns (63.994%))
-  Logic Levels:           24  (CARRY4=12 LUT1=1 LUT2=2 LUT3=1 LUT4=3 LUT5=1 LUT6=4)
+  Data Path Delay:        10.342ns  (logic 4.712ns (45.563%)  route 5.630ns (54.437%))
+  Logic Levels:           24  (CARRY4=16 LUT2=2 LUT4=2 LUT5=2 LUT6=2)
   Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    2.079ns = ( 12.079 - 10.000 ) 
     Source Clock Delay      (SCD):    2.402ns
@@ -40,71 +40,75 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.923     0.923 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.800     1.722    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     1.818 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.584     2.402    clk_IBUF_BUFG
-                         FDRE                                         r  id_ex_reg[rs2][2]/C
+                         net (fo=1197, unplaced)      0.584     2.402    clk_IBUF_BUFG
+                         FDRE                                         r  ex_mem_reg[rd][3]/C
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  id_ex_reg[rs2][2]/Q
-                         net (fo=101, unplaced)       0.841     3.699    topum/id_ex_reg[rs2][2]
-                         LUT4 (Prop_lut4_I1_O)        0.295     3.994 r  topum/ram_reg_0_0_i_38/O
-                         net (fo=5, unplaced)         0.930     4.924    toppc/result_debug_OBUF[63]_inst_i_21_1
-                         LUT6 (Prop_lut6_I3_O)        0.124     5.048 r  toppc/ram_reg_0_0_i_31/O
-                         net (fo=127, unplaced)       0.555     5.603    topum/fw_rs213_out
-                         LUT4 (Prop_lut4_I2_O)        0.124     5.727 r  topum/result_debug_OBUF[17]_inst_i_21/O
-                         net (fo=1, unplaced)         0.902     6.629    topum/result_debug_OBUF[17]_inst_i_21_n_0
-                         LUT5 (Prop_lut5_I0_O)        0.124     6.753 r  topum/result_debug_OBUF[17]_inst_i_10/O
-                         net (fo=5, unplaced)         0.477     7.230    topum/result_debug_OBUF[17]_inst_i_10_n_0
-                         LUT2 (Prop_lut2_I1_O)        0.124     7.354 f  topum/result_debug_OBUF[17]_inst_i_13/O
-                         net (fo=5, unplaced)         0.477     7.831    topum/result_debug_OBUF[17]_inst_i_13_n_0
-                         LUT1 (Prop_lut1_I0_O)        0.124     7.955 r  topum/result_debug_OBUF[19]_inst_i_25/O
-                         net (fo=1, unplaced)         0.000     7.955    topum/result_debug_OBUF[19]_inst_i_25_n_0
+                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  ex_mem_reg[rd][3]/Q
+                         net (fo=4, unplaced)         0.830     3.688    toppc/ram_reg_0_0_i_43_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.295     3.983 r  toppc/ram_reg_0_0_i_49/O
+                         net (fo=2, unplaced)         0.460     4.443    toppc/ram_reg_0_0_i_49_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     4.567 r  toppc/mtvec[63]_i_10/O
+                         net (fo=1, unplaced)         0.449     5.016    toppc/mtvec[63]_i_10_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     5.140 r  toppc/mtvec[63]_i_7/O
+                         net (fo=64, unplaced)        0.507     5.647    toppc/mtvec[63]_i_7_n_0
+                         LUT5 (Prop_lut5_I1_O)        0.124     5.771 r  toppc/mtvec[1]_i_3/O
+                         net (fo=44, unplaced)        0.528     6.299    topum/fw_rs1[1]
+                         LUT2 (Prop_lut2_I0_O)        0.124     6.423 r  topum/ram_reg_0_0_i_30/O
+                         net (fo=1, unplaced)         0.000     6.423    topum/ram_reg_0_0_i_30_n_0
                          CARRY4 (Prop_carry4_S[1]_CO[3])
-                                                      0.533     8.488 r  topum/result_debug_OBUF[19]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.488    topum/result_debug_OBUF[19]_inst_i_12_n_0
+                                                      0.533     6.956 r  topum/ram_reg_0_0_i_6/CO[3]
+                         net (fo=1, unplaced)         0.009     6.965    topum/ram_reg_0_0_i_6_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.605 r  topum/result_debug_OBUF[23]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.605    topum/result_debug_OBUF[23]_inst_i_12_n_0
+                                                      0.117     7.082 r  topum/ram_reg_0_0_i_5/CO[3]
+                         net (fo=1, unplaced)         0.000     7.082    topum/ram_reg_0_0_i_5_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.722 r  topum/result_debug_OBUF[27]_inst_i_27/CO[3]
-                         net (fo=1, unplaced)         0.000     8.722    topum/result_debug_OBUF[27]_inst_i_27_n_0
+                                                      0.117     7.199 r  topum/ram_reg_0_0_i_4/CO[3]
+                         net (fo=1, unplaced)         0.000     7.199    topum/ram_reg_0_0_i_4_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.839 r  topum/result_debug_OBUF[31]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.839    topum/result_debug_OBUF[31]_inst_i_8_n_0
+                                                      0.117     7.316 r  topum/ram_reg_0_0_i_3/CO[3]
+                         net (fo=1, unplaced)         0.000     7.316    topum/ram_reg_0_0_i_3_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.956 r  topum/result_debug_OBUF[35]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.956    topum/result_debug_OBUF[35]_inst_i_8_n_0
+                                                      0.117     7.433 r  topum/ram_reg_0_0_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.433    topum/ram_reg_0_0_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.073 r  topum/result_debug_OBUF[39]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.073    topum/result_debug_OBUF[39]_inst_i_8_n_0
+                                                      0.117     7.550 r  topum/pc_reg[23]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.550    topum/pc_reg[23]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.190 r  topum/result_debug_OBUF[43]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.190    topum/result_debug_OBUF[43]_inst_i_8_n_0
+                                                      0.117     7.667 r  topum/pc_reg[27]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.667    topum/pc_reg[27]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.307 r  topum/result_debug_OBUF[47]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.307    topum/result_debug_OBUF[47]_inst_i_8_n_0
+                                                      0.117     7.784 r  topum/pc_reg[31]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.784    topum/pc_reg[31]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.424 r  topum/result_debug_OBUF[51]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.424    topum/result_debug_OBUF[51]_inst_i_8_n_0
+                                                      0.117     7.901 r  topum/pc_reg[35]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.901    topum/pc_reg[35]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.541 r  topum/result_debug_OBUF[55]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.541    topum/result_debug_OBUF[55]_inst_i_8_n_0
-                         CARRY4 (Prop_carry4_CI_O[1])
-                                                      0.337     9.878 f  topum/result_debug_OBUF[59]_inst_i_8/O[1]
-                         net (fo=1, unplaced)         0.611    10.489    topum/result_debug_OBUF[59]_inst_i_8_n_6
-                         LUT6 (Prop_lut6_I3_O)        0.306    10.795 f  topum/result_debug_OBUF[57]_inst_i_3/O
-                         net (fo=1, unplaced)         0.449    11.244    topum/result_debug_OBUF[57]_inst_i_3_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.368 f  topum/result_debug_OBUF[57]_inst_i_2/O
-                         net (fo=2, unplaced)         0.460    11.828    topum/id_ex_reg[ctrl][alu_op][2]_25
-                         LUT3 (Prop_lut3_I2_O)        0.116    11.944 f  topum/result_debug_OBUF[57]_inst_i_1/O
-                         net (fo=5, unplaced)         0.477    12.421    topum/result_debug_OBUF[57]
-                         LUT2 (Prop_lut2_I1_O)        0.124    12.545 r  topum/ram_reg_1_0_i_13/O
-                         net (fo=1, unplaced)         0.000    12.545    topum/ram_reg_1_0_i_13_n_0
-                         CARRY4 (Prop_carry4_S[0]_CO[3])
-                                                      0.513    13.058 r  topum/ram_reg_1_0_i_7/CO[3]
-                         net (fo=8, unplaced)         0.956    14.014    topum/d_inram
-                         LUT4 (Prop_lut4_I3_O)        0.116    14.130 r  topum/ram_reg_0_0_i_25/O
-                         net (fo=1, unplaced)         0.449    14.579    topum/ram_reg_0_0_i_25_n_0
-                         LUT6 (Prop_lut6_I5_O)        0.124    14.703 r  topum/ram_reg_0_0_i_18/O
-                         net (fo=16, unplaced)        0.800    15.503    topum/p_0_in[0]
+                                                      0.117     8.018 r  topum/pc_reg[39]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.018    topum/pc_reg[39]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.135 r  topum/pc_reg[43]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.135    topum/pc_reg[43]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.252 r  topum/pc_reg[47]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.252    topum/pc_reg[47]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.369 r  topum/pc_reg[51]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.369    topum/pc_reg[51]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.486 r  topum/pc_reg[55]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.486    topum/pc_reg[55]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.331     8.817 f  topum/pc_reg[59]_i_2/O[3]
+                         net (fo=4, unplaced)         0.642     9.459    topum/ex_addr[59]
+                         LUT2 (Prop_lut2_I1_O)        0.307     9.766 r  topum/ram_reg_1_0_i_12/O
+                         net (fo=1, unplaced)         0.000     9.766    topum/ram_reg_1_0_i_12_n_0
+                         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533    10.299 r  topum/ram_reg_1_0_i_7/CO[3]
+                         net (fo=8, unplaced)         0.956    11.255    topum/d_inram
+                         LUT4 (Prop_lut4_I3_O)        0.116    11.371 r  topum/ram_reg_0_0_i_36/O
+                         net (fo=1, unplaced)         0.449    11.820    topum/ram_reg_0_0_i_36_n_0
+                         LUT6 (Prop_lut6_I5_O)        0.124    11.944 r  topum/ram_reg_0_0_i_9/O
+                         net (fo=16, unplaced)        0.800    12.744    topum/p_0_in[0]
                          RAMB36E1                                     r  topum/ram_reg_0_0/WEA[0]
   -------------------------------------------------------------------    -------------------
 
@@ -114,7 +118,7 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.789    10.789 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.760    11.549    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    11.640 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
+                         net (fo=1197, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
                          RAMB36E1                                     r  topum/ram_reg_0_0/CLKARDCLK
                          clock pessimism              0.178    12.257    <hidden>
                          clock uncertainty           -0.035    12.222    <hidden>
@@ -122,20 +126,20 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                                                      -0.532    11.690    topum/ram_reg_0_0
   -------------------------------------------------------------------
                          required time                         11.690    <hidden>
-                         arrival time                         -15.503    <hidden>
+                         arrival time                         -12.744    <hidden>
   -------------------------------------------------------------------
-                         slack                                 -3.813    <hidden>
+                         slack                                 -1.054    <hidden>
 
-Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
-  Source:                 id_ex_reg[rs2][2]/C
+Slack (VIOLATED) :        -1.054ns  (required time - arrival time)
+  Source:                 ex_mem_reg[rd][3]/C
                             (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Destination:            topum/ram_reg_0_1/WEA[0]
                             (rising edge-triggered cell RAMB36E1 clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             sys_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
-  Data Path Delay:        13.101ns  (logic 4.717ns (36.006%)  route 8.384ns (63.994%))
-  Logic Levels:           24  (CARRY4=12 LUT1=1 LUT2=2 LUT3=1 LUT4=3 LUT5=1 LUT6=4)
+  Data Path Delay:        10.342ns  (logic 4.712ns (45.563%)  route 5.630ns (54.437%))
+  Logic Levels:           24  (CARRY4=16 LUT2=2 LUT4=2 LUT5=2 LUT6=2)
   Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    2.079ns = ( 12.079 - 10.000 ) 
     Source Clock Delay      (SCD):    2.402ns
@@ -154,71 +158,75 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.923     0.923 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.800     1.722    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     1.818 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.584     2.402    clk_IBUF_BUFG
-                         FDRE                                         r  id_ex_reg[rs2][2]/C
+                         net (fo=1197, unplaced)      0.584     2.402    clk_IBUF_BUFG
+                         FDRE                                         r  ex_mem_reg[rd][3]/C
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  id_ex_reg[rs2][2]/Q
-                         net (fo=101, unplaced)       0.841     3.699    topum/id_ex_reg[rs2][2]
-                         LUT4 (Prop_lut4_I1_O)        0.295     3.994 r  topum/ram_reg_0_0_i_38/O
-                         net (fo=5, unplaced)         0.930     4.924    toppc/result_debug_OBUF[63]_inst_i_21_1
-                         LUT6 (Prop_lut6_I3_O)        0.124     5.048 r  toppc/ram_reg_0_0_i_31/O
-                         net (fo=127, unplaced)       0.555     5.603    topum/fw_rs213_out
-                         LUT4 (Prop_lut4_I2_O)        0.124     5.727 r  topum/result_debug_OBUF[17]_inst_i_21/O
-                         net (fo=1, unplaced)         0.902     6.629    topum/result_debug_OBUF[17]_inst_i_21_n_0
-                         LUT5 (Prop_lut5_I0_O)        0.124     6.753 r  topum/result_debug_OBUF[17]_inst_i_10/O
-                         net (fo=5, unplaced)         0.477     7.230    topum/result_debug_OBUF[17]_inst_i_10_n_0
-                         LUT2 (Prop_lut2_I1_O)        0.124     7.354 f  topum/result_debug_OBUF[17]_inst_i_13/O
-                         net (fo=5, unplaced)         0.477     7.831    topum/result_debug_OBUF[17]_inst_i_13_n_0
-                         LUT1 (Prop_lut1_I0_O)        0.124     7.955 r  topum/result_debug_OBUF[19]_inst_i_25/O
-                         net (fo=1, unplaced)         0.000     7.955    topum/result_debug_OBUF[19]_inst_i_25_n_0
+                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  ex_mem_reg[rd][3]/Q
+                         net (fo=4, unplaced)         0.830     3.688    toppc/ram_reg_0_0_i_43_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.295     3.983 r  toppc/ram_reg_0_0_i_49/O
+                         net (fo=2, unplaced)         0.460     4.443    toppc/ram_reg_0_0_i_49_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     4.567 r  toppc/mtvec[63]_i_10/O
+                         net (fo=1, unplaced)         0.449     5.016    toppc/mtvec[63]_i_10_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     5.140 r  toppc/mtvec[63]_i_7/O
+                         net (fo=64, unplaced)        0.507     5.647    toppc/mtvec[63]_i_7_n_0
+                         LUT5 (Prop_lut5_I1_O)        0.124     5.771 r  toppc/mtvec[1]_i_3/O
+                         net (fo=44, unplaced)        0.528     6.299    topum/fw_rs1[1]
+                         LUT2 (Prop_lut2_I0_O)        0.124     6.423 r  topum/ram_reg_0_0_i_30/O
+                         net (fo=1, unplaced)         0.000     6.423    topum/ram_reg_0_0_i_30_n_0
                          CARRY4 (Prop_carry4_S[1]_CO[3])
-                                                      0.533     8.488 r  topum/result_debug_OBUF[19]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.488    topum/result_debug_OBUF[19]_inst_i_12_n_0
+                                                      0.533     6.956 r  topum/ram_reg_0_0_i_6/CO[3]
+                         net (fo=1, unplaced)         0.009     6.965    topum/ram_reg_0_0_i_6_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.605 r  topum/result_debug_OBUF[23]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.605    topum/result_debug_OBUF[23]_inst_i_12_n_0
+                                                      0.117     7.082 r  topum/ram_reg_0_0_i_5/CO[3]
+                         net (fo=1, unplaced)         0.000     7.082    topum/ram_reg_0_0_i_5_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.722 r  topum/result_debug_OBUF[27]_inst_i_27/CO[3]
-                         net (fo=1, unplaced)         0.000     8.722    topum/result_debug_OBUF[27]_inst_i_27_n_0
+                                                      0.117     7.199 r  topum/ram_reg_0_0_i_4/CO[3]
+                         net (fo=1, unplaced)         0.000     7.199    topum/ram_reg_0_0_i_4_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.839 r  topum/result_debug_OBUF[31]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.839    topum/result_debug_OBUF[31]_inst_i_8_n_0
+                                                      0.117     7.316 r  topum/ram_reg_0_0_i_3/CO[3]
+                         net (fo=1, unplaced)         0.000     7.316    topum/ram_reg_0_0_i_3_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.956 r  topum/result_debug_OBUF[35]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.956    topum/result_debug_OBUF[35]_inst_i_8_n_0
+                                                      0.117     7.433 r  topum/ram_reg_0_0_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.433    topum/ram_reg_0_0_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.073 r  topum/result_debug_OBUF[39]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.073    topum/result_debug_OBUF[39]_inst_i_8_n_0
+                                                      0.117     7.550 r  topum/pc_reg[23]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.550    topum/pc_reg[23]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.190 r  topum/result_debug_OBUF[43]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.190    topum/result_debug_OBUF[43]_inst_i_8_n_0
+                                                      0.117     7.667 r  topum/pc_reg[27]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.667    topum/pc_reg[27]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.307 r  topum/result_debug_OBUF[47]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.307    topum/result_debug_OBUF[47]_inst_i_8_n_0
+                                                      0.117     7.784 r  topum/pc_reg[31]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.784    topum/pc_reg[31]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.424 r  topum/result_debug_OBUF[51]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.424    topum/result_debug_OBUF[51]_inst_i_8_n_0
+                                                      0.117     7.901 r  topum/pc_reg[35]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.901    topum/pc_reg[35]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.541 r  topum/result_debug_OBUF[55]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.541    topum/result_debug_OBUF[55]_inst_i_8_n_0
-                         CARRY4 (Prop_carry4_CI_O[1])
-                                                      0.337     9.878 f  topum/result_debug_OBUF[59]_inst_i_8/O[1]
-                         net (fo=1, unplaced)         0.611    10.489    topum/result_debug_OBUF[59]_inst_i_8_n_6
-                         LUT6 (Prop_lut6_I3_O)        0.306    10.795 f  topum/result_debug_OBUF[57]_inst_i_3/O
-                         net (fo=1, unplaced)         0.449    11.244    topum/result_debug_OBUF[57]_inst_i_3_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.368 f  topum/result_debug_OBUF[57]_inst_i_2/O
-                         net (fo=2, unplaced)         0.460    11.828    topum/id_ex_reg[ctrl][alu_op][2]_25
-                         LUT3 (Prop_lut3_I2_O)        0.116    11.944 f  topum/result_debug_OBUF[57]_inst_i_1/O
-                         net (fo=5, unplaced)         0.477    12.421    topum/result_debug_OBUF[57]
-                         LUT2 (Prop_lut2_I1_O)        0.124    12.545 r  topum/ram_reg_1_0_i_13/O
-                         net (fo=1, unplaced)         0.000    12.545    topum/ram_reg_1_0_i_13_n_0
-                         CARRY4 (Prop_carry4_S[0]_CO[3])
-                                                      0.513    13.058 r  topum/ram_reg_1_0_i_7/CO[3]
-                         net (fo=8, unplaced)         0.956    14.014    topum/d_inram
-                         LUT4 (Prop_lut4_I3_O)        0.116    14.130 r  topum/ram_reg_0_0_i_25/O
-                         net (fo=1, unplaced)         0.449    14.579    topum/ram_reg_0_0_i_25_n_0
-                         LUT6 (Prop_lut6_I5_O)        0.124    14.703 r  topum/ram_reg_0_0_i_18/O
-                         net (fo=16, unplaced)        0.800    15.503    topum/p_0_in[0]
+                                                      0.117     8.018 r  topum/pc_reg[39]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.018    topum/pc_reg[39]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.135 r  topum/pc_reg[43]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.135    topum/pc_reg[43]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.252 r  topum/pc_reg[47]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.252    topum/pc_reg[47]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.369 r  topum/pc_reg[51]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.369    topum/pc_reg[51]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.486 r  topum/pc_reg[55]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.486    topum/pc_reg[55]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.331     8.817 f  topum/pc_reg[59]_i_2/O[3]
+                         net (fo=4, unplaced)         0.642     9.459    topum/ex_addr[59]
+                         LUT2 (Prop_lut2_I1_O)        0.307     9.766 r  topum/ram_reg_1_0_i_12/O
+                         net (fo=1, unplaced)         0.000     9.766    topum/ram_reg_1_0_i_12_n_0
+                         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533    10.299 r  topum/ram_reg_1_0_i_7/CO[3]
+                         net (fo=8, unplaced)         0.956    11.255    topum/d_inram
+                         LUT4 (Prop_lut4_I3_O)        0.116    11.371 r  topum/ram_reg_0_0_i_36/O
+                         net (fo=1, unplaced)         0.449    11.820    topum/ram_reg_0_0_i_36_n_0
+                         LUT6 (Prop_lut6_I5_O)        0.124    11.944 r  topum/ram_reg_0_0_i_9/O
+                         net (fo=16, unplaced)        0.800    12.744    topum/p_0_in[0]
                          RAMB36E1                                     r  topum/ram_reg_0_1/WEA[0]
   -------------------------------------------------------------------    -------------------
 
@@ -228,7 +236,7 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.789    10.789 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.760    11.549    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    11.640 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
+                         net (fo=1197, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
                          RAMB36E1                                     r  topum/ram_reg_0_1/CLKARDCLK
                          clock pessimism              0.178    12.257    <hidden>
                          clock uncertainty           -0.035    12.222    <hidden>
@@ -236,20 +244,20 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                                                      -0.532    11.690    topum/ram_reg_0_1
   -------------------------------------------------------------------
                          required time                         11.690    <hidden>
-                         arrival time                         -15.503    <hidden>
+                         arrival time                         -12.744    <hidden>
   -------------------------------------------------------------------
-                         slack                                 -3.813    <hidden>
+                         slack                                 -1.054    <hidden>
 
-Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
-  Source:                 id_ex_reg[rs2][2]/C
+Slack (VIOLATED) :        -1.054ns  (required time - arrival time)
+  Source:                 ex_mem_reg[rd][3]/C
                             (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Destination:            topum/ram_reg_0_2/WEA[0]
                             (rising edge-triggered cell RAMB36E1 clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             sys_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
-  Data Path Delay:        13.101ns  (logic 4.717ns (36.006%)  route 8.384ns (63.994%))
-  Logic Levels:           24  (CARRY4=12 LUT1=1 LUT2=2 LUT3=1 LUT4=3 LUT5=1 LUT6=4)
+  Data Path Delay:        10.342ns  (logic 4.712ns (45.563%)  route 5.630ns (54.437%))
+  Logic Levels:           24  (CARRY4=16 LUT2=2 LUT4=2 LUT5=2 LUT6=2)
   Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    2.079ns = ( 12.079 - 10.000 ) 
     Source Clock Delay      (SCD):    2.402ns
@@ -268,71 +276,75 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.923     0.923 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.800     1.722    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     1.818 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.584     2.402    clk_IBUF_BUFG
-                         FDRE                                         r  id_ex_reg[rs2][2]/C
+                         net (fo=1197, unplaced)      0.584     2.402    clk_IBUF_BUFG
+                         FDRE                                         r  ex_mem_reg[rd][3]/C
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  id_ex_reg[rs2][2]/Q
-                         net (fo=101, unplaced)       0.841     3.699    topum/id_ex_reg[rs2][2]
-                         LUT4 (Prop_lut4_I1_O)        0.295     3.994 r  topum/ram_reg_0_0_i_38/O
-                         net (fo=5, unplaced)         0.930     4.924    toppc/result_debug_OBUF[63]_inst_i_21_1
-                         LUT6 (Prop_lut6_I3_O)        0.124     5.048 r  toppc/ram_reg_0_0_i_31/O
-                         net (fo=127, unplaced)       0.555     5.603    topum/fw_rs213_out
-                         LUT4 (Prop_lut4_I2_O)        0.124     5.727 r  topum/result_debug_OBUF[17]_inst_i_21/O
-                         net (fo=1, unplaced)         0.902     6.629    topum/result_debug_OBUF[17]_inst_i_21_n_0
-                         LUT5 (Prop_lut5_I0_O)        0.124     6.753 r  topum/result_debug_OBUF[17]_inst_i_10/O
-                         net (fo=5, unplaced)         0.477     7.230    topum/result_debug_OBUF[17]_inst_i_10_n_0
-                         LUT2 (Prop_lut2_I1_O)        0.124     7.354 f  topum/result_debug_OBUF[17]_inst_i_13/O
-                         net (fo=5, unplaced)         0.477     7.831    topum/result_debug_OBUF[17]_inst_i_13_n_0
-                         LUT1 (Prop_lut1_I0_O)        0.124     7.955 r  topum/result_debug_OBUF[19]_inst_i_25/O
-                         net (fo=1, unplaced)         0.000     7.955    topum/result_debug_OBUF[19]_inst_i_25_n_0
+                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  ex_mem_reg[rd][3]/Q
+                         net (fo=4, unplaced)         0.830     3.688    toppc/ram_reg_0_0_i_43_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.295     3.983 r  toppc/ram_reg_0_0_i_49/O
+                         net (fo=2, unplaced)         0.460     4.443    toppc/ram_reg_0_0_i_49_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     4.567 r  toppc/mtvec[63]_i_10/O
+                         net (fo=1, unplaced)         0.449     5.016    toppc/mtvec[63]_i_10_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     5.140 r  toppc/mtvec[63]_i_7/O
+                         net (fo=64, unplaced)        0.507     5.647    toppc/mtvec[63]_i_7_n_0
+                         LUT5 (Prop_lut5_I1_O)        0.124     5.771 r  toppc/mtvec[1]_i_3/O
+                         net (fo=44, unplaced)        0.528     6.299    topum/fw_rs1[1]
+                         LUT2 (Prop_lut2_I0_O)        0.124     6.423 r  topum/ram_reg_0_0_i_30/O
+                         net (fo=1, unplaced)         0.000     6.423    topum/ram_reg_0_0_i_30_n_0
                          CARRY4 (Prop_carry4_S[1]_CO[3])
-                                                      0.533     8.488 r  topum/result_debug_OBUF[19]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.488    topum/result_debug_OBUF[19]_inst_i_12_n_0
+                                                      0.533     6.956 r  topum/ram_reg_0_0_i_6/CO[3]
+                         net (fo=1, unplaced)         0.009     6.965    topum/ram_reg_0_0_i_6_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.605 r  topum/result_debug_OBUF[23]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.605    topum/result_debug_OBUF[23]_inst_i_12_n_0
+                                                      0.117     7.082 r  topum/ram_reg_0_0_i_5/CO[3]
+                         net (fo=1, unplaced)         0.000     7.082    topum/ram_reg_0_0_i_5_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.722 r  topum/result_debug_OBUF[27]_inst_i_27/CO[3]
-                         net (fo=1, unplaced)         0.000     8.722    topum/result_debug_OBUF[27]_inst_i_27_n_0
+                                                      0.117     7.199 r  topum/ram_reg_0_0_i_4/CO[3]
+                         net (fo=1, unplaced)         0.000     7.199    topum/ram_reg_0_0_i_4_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.839 r  topum/result_debug_OBUF[31]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.839    topum/result_debug_OBUF[31]_inst_i_8_n_0
+                                                      0.117     7.316 r  topum/ram_reg_0_0_i_3/CO[3]
+                         net (fo=1, unplaced)         0.000     7.316    topum/ram_reg_0_0_i_3_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.956 r  topum/result_debug_OBUF[35]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.956    topum/result_debug_OBUF[35]_inst_i_8_n_0
+                                                      0.117     7.433 r  topum/ram_reg_0_0_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.433    topum/ram_reg_0_0_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.073 r  topum/result_debug_OBUF[39]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.073    topum/result_debug_OBUF[39]_inst_i_8_n_0
+                                                      0.117     7.550 r  topum/pc_reg[23]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.550    topum/pc_reg[23]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.190 r  topum/result_debug_OBUF[43]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.190    topum/result_debug_OBUF[43]_inst_i_8_n_0
+                                                      0.117     7.667 r  topum/pc_reg[27]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.667    topum/pc_reg[27]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.307 r  topum/result_debug_OBUF[47]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.307    topum/result_debug_OBUF[47]_inst_i_8_n_0
+                                                      0.117     7.784 r  topum/pc_reg[31]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.784    topum/pc_reg[31]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.424 r  topum/result_debug_OBUF[51]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.424    topum/result_debug_OBUF[51]_inst_i_8_n_0
+                                                      0.117     7.901 r  topum/pc_reg[35]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.901    topum/pc_reg[35]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.541 r  topum/result_debug_OBUF[55]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.541    topum/result_debug_OBUF[55]_inst_i_8_n_0
-                         CARRY4 (Prop_carry4_CI_O[1])
-                                                      0.337     9.878 f  topum/result_debug_OBUF[59]_inst_i_8/O[1]
-                         net (fo=1, unplaced)         0.611    10.489    topum/result_debug_OBUF[59]_inst_i_8_n_6
-                         LUT6 (Prop_lut6_I3_O)        0.306    10.795 f  topum/result_debug_OBUF[57]_inst_i_3/O
-                         net (fo=1, unplaced)         0.449    11.244    topum/result_debug_OBUF[57]_inst_i_3_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.368 f  topum/result_debug_OBUF[57]_inst_i_2/O
-                         net (fo=2, unplaced)         0.460    11.828    topum/id_ex_reg[ctrl][alu_op][2]_25
-                         LUT3 (Prop_lut3_I2_O)        0.116    11.944 f  topum/result_debug_OBUF[57]_inst_i_1/O
-                         net (fo=5, unplaced)         0.477    12.421    topum/result_debug_OBUF[57]
-                         LUT2 (Prop_lut2_I1_O)        0.124    12.545 r  topum/ram_reg_1_0_i_13/O
-                         net (fo=1, unplaced)         0.000    12.545    topum/ram_reg_1_0_i_13_n_0
-                         CARRY4 (Prop_carry4_S[0]_CO[3])
-                                                      0.513    13.058 r  topum/ram_reg_1_0_i_7/CO[3]
-                         net (fo=8, unplaced)         0.956    14.014    topum/d_inram
-                         LUT4 (Prop_lut4_I3_O)        0.116    14.130 r  topum/ram_reg_0_0_i_25/O
-                         net (fo=1, unplaced)         0.449    14.579    topum/ram_reg_0_0_i_25_n_0
-                         LUT6 (Prop_lut6_I5_O)        0.124    14.703 r  topum/ram_reg_0_0_i_18/O
-                         net (fo=16, unplaced)        0.800    15.503    topum/p_0_in[0]
+                                                      0.117     8.018 r  topum/pc_reg[39]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.018    topum/pc_reg[39]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.135 r  topum/pc_reg[43]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.135    topum/pc_reg[43]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.252 r  topum/pc_reg[47]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.252    topum/pc_reg[47]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.369 r  topum/pc_reg[51]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.369    topum/pc_reg[51]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.486 r  topum/pc_reg[55]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.486    topum/pc_reg[55]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.331     8.817 f  topum/pc_reg[59]_i_2/O[3]
+                         net (fo=4, unplaced)         0.642     9.459    topum/ex_addr[59]
+                         LUT2 (Prop_lut2_I1_O)        0.307     9.766 r  topum/ram_reg_1_0_i_12/O
+                         net (fo=1, unplaced)         0.000     9.766    topum/ram_reg_1_0_i_12_n_0
+                         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533    10.299 r  topum/ram_reg_1_0_i_7/CO[3]
+                         net (fo=8, unplaced)         0.956    11.255    topum/d_inram
+                         LUT4 (Prop_lut4_I3_O)        0.116    11.371 r  topum/ram_reg_0_0_i_36/O
+                         net (fo=1, unplaced)         0.449    11.820    topum/ram_reg_0_0_i_36_n_0
+                         LUT6 (Prop_lut6_I5_O)        0.124    11.944 r  topum/ram_reg_0_0_i_9/O
+                         net (fo=16, unplaced)        0.800    12.744    topum/p_0_in[0]
                          RAMB36E1                                     r  topum/ram_reg_0_2/WEA[0]
   -------------------------------------------------------------------    -------------------
 
@@ -342,7 +354,7 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.789    10.789 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.760    11.549    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    11.640 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
+                         net (fo=1197, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
                          RAMB36E1                                     r  topum/ram_reg_0_2/CLKARDCLK
                          clock pessimism              0.178    12.257    <hidden>
                          clock uncertainty           -0.035    12.222    <hidden>
@@ -350,20 +362,20 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                                                      -0.532    11.690    topum/ram_reg_0_2
   -------------------------------------------------------------------
                          required time                         11.690    <hidden>
-                         arrival time                         -15.503    <hidden>
+                         arrival time                         -12.744    <hidden>
   -------------------------------------------------------------------
-                         slack                                 -3.813    <hidden>
+                         slack                                 -1.054    <hidden>
 
-Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
-  Source:                 id_ex_reg[rs2][2]/C
+Slack (VIOLATED) :        -1.054ns  (required time - arrival time)
+  Source:                 ex_mem_reg[rd][3]/C
                             (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Destination:            topum/ram_reg_0_3/WEA[0]
                             (rising edge-triggered cell RAMB36E1 clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             sys_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
-  Data Path Delay:        13.101ns  (logic 4.717ns (36.006%)  route 8.384ns (63.994%))
-  Logic Levels:           24  (CARRY4=12 LUT1=1 LUT2=2 LUT3=1 LUT4=3 LUT5=1 LUT6=4)
+  Data Path Delay:        10.342ns  (logic 4.712ns (45.563%)  route 5.630ns (54.437%))
+  Logic Levels:           24  (CARRY4=16 LUT2=2 LUT4=2 LUT5=2 LUT6=2)
   Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    2.079ns = ( 12.079 - 10.000 ) 
     Source Clock Delay      (SCD):    2.402ns
@@ -382,71 +394,75 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.923     0.923 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.800     1.722    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     1.818 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.584     2.402    clk_IBUF_BUFG
-                         FDRE                                         r  id_ex_reg[rs2][2]/C
+                         net (fo=1197, unplaced)      0.584     2.402    clk_IBUF_BUFG
+                         FDRE                                         r  ex_mem_reg[rd][3]/C
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  id_ex_reg[rs2][2]/Q
-                         net (fo=101, unplaced)       0.841     3.699    topum/id_ex_reg[rs2][2]
-                         LUT4 (Prop_lut4_I1_O)        0.295     3.994 r  topum/ram_reg_0_0_i_38/O
-                         net (fo=5, unplaced)         0.930     4.924    toppc/result_debug_OBUF[63]_inst_i_21_1
-                         LUT6 (Prop_lut6_I3_O)        0.124     5.048 r  toppc/ram_reg_0_0_i_31/O
-                         net (fo=127, unplaced)       0.555     5.603    topum/fw_rs213_out
-                         LUT4 (Prop_lut4_I2_O)        0.124     5.727 r  topum/result_debug_OBUF[17]_inst_i_21/O
-                         net (fo=1, unplaced)         0.902     6.629    topum/result_debug_OBUF[17]_inst_i_21_n_0
-                         LUT5 (Prop_lut5_I0_O)        0.124     6.753 r  topum/result_debug_OBUF[17]_inst_i_10/O
-                         net (fo=5, unplaced)         0.477     7.230    topum/result_debug_OBUF[17]_inst_i_10_n_0
-                         LUT2 (Prop_lut2_I1_O)        0.124     7.354 f  topum/result_debug_OBUF[17]_inst_i_13/O
-                         net (fo=5, unplaced)         0.477     7.831    topum/result_debug_OBUF[17]_inst_i_13_n_0
-                         LUT1 (Prop_lut1_I0_O)        0.124     7.955 r  topum/result_debug_OBUF[19]_inst_i_25/O
-                         net (fo=1, unplaced)         0.000     7.955    topum/result_debug_OBUF[19]_inst_i_25_n_0
+                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  ex_mem_reg[rd][3]/Q
+                         net (fo=4, unplaced)         0.830     3.688    toppc/ram_reg_0_0_i_43_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.295     3.983 r  toppc/ram_reg_0_0_i_49/O
+                         net (fo=2, unplaced)         0.460     4.443    toppc/ram_reg_0_0_i_49_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     4.567 r  toppc/mtvec[63]_i_10/O
+                         net (fo=1, unplaced)         0.449     5.016    toppc/mtvec[63]_i_10_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     5.140 r  toppc/mtvec[63]_i_7/O
+                         net (fo=64, unplaced)        0.507     5.647    toppc/mtvec[63]_i_7_n_0
+                         LUT5 (Prop_lut5_I1_O)        0.124     5.771 r  toppc/mtvec[1]_i_3/O
+                         net (fo=44, unplaced)        0.528     6.299    topum/fw_rs1[1]
+                         LUT2 (Prop_lut2_I0_O)        0.124     6.423 r  topum/ram_reg_0_0_i_30/O
+                         net (fo=1, unplaced)         0.000     6.423    topum/ram_reg_0_0_i_30_n_0
                          CARRY4 (Prop_carry4_S[1]_CO[3])
-                                                      0.533     8.488 r  topum/result_debug_OBUF[19]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.488    topum/result_debug_OBUF[19]_inst_i_12_n_0
+                                                      0.533     6.956 r  topum/ram_reg_0_0_i_6/CO[3]
+                         net (fo=1, unplaced)         0.009     6.965    topum/ram_reg_0_0_i_6_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.605 r  topum/result_debug_OBUF[23]_inst_i_12/CO[3]
-                         net (fo=1, unplaced)         0.000     8.605    topum/result_debug_OBUF[23]_inst_i_12_n_0
+                                                      0.117     7.082 r  topum/ram_reg_0_0_i_5/CO[3]
+                         net (fo=1, unplaced)         0.000     7.082    topum/ram_reg_0_0_i_5_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.722 r  topum/result_debug_OBUF[27]_inst_i_27/CO[3]
-                         net (fo=1, unplaced)         0.000     8.722    topum/result_debug_OBUF[27]_inst_i_27_n_0
+                                                      0.117     7.199 r  topum/ram_reg_0_0_i_4/CO[3]
+                         net (fo=1, unplaced)         0.000     7.199    topum/ram_reg_0_0_i_4_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.839 r  topum/result_debug_OBUF[31]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.839    topum/result_debug_OBUF[31]_inst_i_8_n_0
+                                                      0.117     7.316 r  topum/ram_reg_0_0_i_3/CO[3]
+                         net (fo=1, unplaced)         0.000     7.316    topum/ram_reg_0_0_i_3_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     8.956 r  topum/result_debug_OBUF[35]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     8.956    topum/result_debug_OBUF[35]_inst_i_8_n_0
+                                                      0.117     7.433 r  topum/ram_reg_0_0_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.433    topum/ram_reg_0_0_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.073 r  topum/result_debug_OBUF[39]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.073    topum/result_debug_OBUF[39]_inst_i_8_n_0
+                                                      0.117     7.550 r  topum/pc_reg[23]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.550    topum/pc_reg[23]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.190 r  topum/result_debug_OBUF[43]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.190    topum/result_debug_OBUF[43]_inst_i_8_n_0
+                                                      0.117     7.667 r  topum/pc_reg[27]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.667    topum/pc_reg[27]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.307 r  topum/result_debug_OBUF[47]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.307    topum/result_debug_OBUF[47]_inst_i_8_n_0
+                                                      0.117     7.784 r  topum/pc_reg[31]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.784    topum/pc_reg[31]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.424 r  topum/result_debug_OBUF[51]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.424    topum/result_debug_OBUF[51]_inst_i_8_n_0
+                                                      0.117     7.901 r  topum/pc_reg[35]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.901    topum/pc_reg[35]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117     9.541 r  topum/result_debug_OBUF[55]_inst_i_8/CO[3]
-                         net (fo=1, unplaced)         0.000     9.541    topum/result_debug_OBUF[55]_inst_i_8_n_0
-                         CARRY4 (Prop_carry4_CI_O[1])
-                                                      0.337     9.878 f  topum/result_debug_OBUF[59]_inst_i_8/O[1]
-                         net (fo=1, unplaced)         0.611    10.489    topum/result_debug_OBUF[59]_inst_i_8_n_6
-                         LUT6 (Prop_lut6_I3_O)        0.306    10.795 f  topum/result_debug_OBUF[57]_inst_i_3/O
-                         net (fo=1, unplaced)         0.449    11.244    topum/result_debug_OBUF[57]_inst_i_3_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124    11.368 f  topum/result_debug_OBUF[57]_inst_i_2/O
-                         net (fo=2, unplaced)         0.460    11.828    topum/id_ex_reg[ctrl][alu_op][2]_25
-                         LUT3 (Prop_lut3_I2_O)        0.116    11.944 f  topum/result_debug_OBUF[57]_inst_i_1/O
-                         net (fo=5, unplaced)         0.477    12.421    topum/result_debug_OBUF[57]
-                         LUT2 (Prop_lut2_I1_O)        0.124    12.545 r  topum/ram_reg_1_0_i_13/O
-                         net (fo=1, unplaced)         0.000    12.545    topum/ram_reg_1_0_i_13_n_0
-                         CARRY4 (Prop_carry4_S[0]_CO[3])
-                                                      0.513    13.058 r  topum/ram_reg_1_0_i_7/CO[3]
-                         net (fo=8, unplaced)         0.956    14.014    topum/d_inram
-                         LUT4 (Prop_lut4_I3_O)        0.116    14.130 r  topum/ram_reg_0_0_i_25/O
-                         net (fo=1, unplaced)         0.449    14.579    topum/ram_reg_0_0_i_25_n_0
-                         LUT6 (Prop_lut6_I5_O)        0.124    14.703 r  topum/ram_reg_0_0_i_18/O
-                         net (fo=16, unplaced)        0.800    15.503    topum/p_0_in[0]
+                                                      0.117     8.018 r  topum/pc_reg[39]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.018    topum/pc_reg[39]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.135 r  topum/pc_reg[43]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.135    topum/pc_reg[43]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.252 r  topum/pc_reg[47]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.252    topum/pc_reg[47]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.369 r  topum/pc_reg[51]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.369    topum/pc_reg[51]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.486 r  topum/pc_reg[55]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.486    topum/pc_reg[55]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.331     8.817 f  topum/pc_reg[59]_i_2/O[3]
+                         net (fo=4, unplaced)         0.642     9.459    topum/ex_addr[59]
+                         LUT2 (Prop_lut2_I1_O)        0.307     9.766 r  topum/ram_reg_1_0_i_12/O
+                         net (fo=1, unplaced)         0.000     9.766    topum/ram_reg_1_0_i_12_n_0
+                         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533    10.299 r  topum/ram_reg_1_0_i_7/CO[3]
+                         net (fo=8, unplaced)         0.956    11.255    topum/d_inram
+                         LUT4 (Prop_lut4_I3_O)        0.116    11.371 r  topum/ram_reg_0_0_i_36/O
+                         net (fo=1, unplaced)         0.449    11.820    topum/ram_reg_0_0_i_36_n_0
+                         LUT6 (Prop_lut6_I5_O)        0.124    11.944 r  topum/ram_reg_0_0_i_9/O
+                         net (fo=16, unplaced)        0.800    12.744    topum/p_0_in[0]
                          RAMB36E1                                     r  topum/ram_reg_0_3/WEA[0]
   -------------------------------------------------------------------    -------------------
 
@@ -456,7 +472,7 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.789    10.789 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.760    11.549    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    11.640 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
+                         net (fo=1197, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
                          RAMB36E1                                     r  topum/ram_reg_0_3/CLKARDCLK
                          clock pessimism              0.178    12.257    <hidden>
                          clock uncertainty           -0.035    12.222    <hidden>
@@ -464,20 +480,20 @@ Slack (VIOLATED) :        -3.813ns  (required time - arrival time)
                                                      -0.532    11.690    topum/ram_reg_0_3
   -------------------------------------------------------------------
                          required time                         11.690    <hidden>
-                         arrival time                         -15.503    <hidden>
+                         arrival time                         -12.744    <hidden>
   -------------------------------------------------------------------
-                         slack                                 -3.813    <hidden>
+                         slack                                 -1.054    <hidden>
 
-Slack (VIOLATED) :        -3.350ns  (required time - arrival time)
-  Source:                 id_ex_reg[rs2][2]/C
+Slack (VIOLATED) :        -0.497ns  (required time - arrival time)
+  Source:                 ex_mem_reg[rd][3]/C
                             (rising edge-triggered cell FDRE clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Destination:            topum/ram_reg_1_0/WEA[0]
                             (rising edge-triggered cell RAMB36E1 clocked by sys_clk  {rise@0.000ns fall@5.000ns period=10.000ns})
   Path Group:             sys_clk
   Path Type:              Setup (Max at Slow Process Corner)
   Requirement:            10.000ns  (sys_clk rise@10.000ns - sys_clk rise@0.000ns)
-  Data Path Delay:        12.638ns  (logic 3.319ns (26.263%)  route 9.319ns (73.737%))
-  Logic Levels:           18  (CARRY4=7 LUT2=1 LUT4=2 LUT5=2 LUT6=6)
+  Data Path Delay:        9.785ns  (logic 4.604ns (47.053%)  route 5.181ns (52.947%))
+  Logic Levels:           24  (CARRY4=17 LUT2=2 LUT4=1 LUT5=3 LUT6=1)
   Clock Path Skew:        -0.145ns (DCD - SCD + CPR)
     Destination Clock Delay (DCD):    2.079ns = ( 12.079 - 10.000 ) 
     Source Clock Delay      (SCD):    2.402ns
@@ -496,54 +512,76 @@ Slack (VIOLATED) :        -3.350ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.923     0.923 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.800     1.722    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.096     1.818 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.584     2.402    clk_IBUF_BUFG
-                         FDRE                                         r  id_ex_reg[rs2][2]/C
+                         net (fo=1197, unplaced)      0.584     2.402    clk_IBUF_BUFG
+                         FDRE                                         r  ex_mem_reg[rd][3]/C
   -------------------------------------------------------------------    -------------------
-                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  id_ex_reg[rs2][2]/Q
-                         net (fo=101, unplaced)       0.841     3.699    topum/id_ex_reg[rs2][2]
-                         LUT4 (Prop_lut4_I1_O)        0.295     3.994 r  topum/ram_reg_0_0_i_38/O
-                         net (fo=5, unplaced)         0.930     4.924    topum/ex_mem_reg[rd][2]
-                         LUT6 (Prop_lut6_I2_O)        0.124     5.048 r  topum/result_debug_OBUF[8]_inst_i_23/O
-                         net (fo=4, unplaced)         0.926     5.974    topum/result_debug_OBUF[8]_inst_i_23_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     6.098 r  topum/result_debug_OBUF[5]_inst_i_11/O
-                         net (fo=90, unplaced)        0.999     7.097    topum/result_debug_OBUF[5]_inst_i_11_n_0
-                         LUT4 (Prop_lut4_I1_O)        0.148     7.245 r  topum/result_debug_OBUF[22]_inst_i_22/O
-                         net (fo=3, unplaced)         1.129     8.374    topum/result_debug_OBUF[22]_inst_i_22_n_0
-                         LUT6 (Prop_lut6_I0_O)        0.124     8.498 r  topum/result_debug_OBUF[32]_inst_i_12/O
-                         net (fo=2, unplaced)         0.460     8.958    topum/result_debug_OBUF[32]_inst_i_12_n_0
-                         LUT6 (Prop_lut6_I5_O)        0.124     9.082 r  topum/result_debug_OBUF[24]_inst_i_11/O
-                         net (fo=2, unplaced)         0.460     9.542    topum/result_debug_OBUF[24]_inst_i_11_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.124     9.666 r  topum/result_debug_OBUF[8]_inst_i_8/O
-                         net (fo=1, unplaced)         0.902    10.568    topum/result_debug_OBUF[8]_inst_i_8_n_0
-                         LUT6 (Prop_lut6_I2_O)        0.124    10.692 r  topum/result_debug_OBUF[8]_inst_i_4/O
-                         net (fo=4, unplaced)         0.473    11.165    topum/id_ex_reg[ctrl][alu_op][2]_69
-                         LUT6 (Prop_lut6_I5_O)        0.124    11.289 r  topum/result_debug_OBUF[8]_inst_i_1/O
-                         net (fo=4, unplaced)         0.443    11.732    topum/result_debug_OBUF[8]
-                         LUT2 (Prop_lut2_I0_O)        0.150    11.882 r  topum/ram_reg_1_0_i_97/O
-                         net (fo=1, unplaced)         0.000    11.882    topum/ram_reg_1_0_i_97_n_0
-                         CARRY4 (Prop_carry4_DI[0]_CO[3])
-                                                      0.576    12.458 r  topum/ram_reg_1_0_i_84/CO[3]
-                         net (fo=1, unplaced)         0.000    12.458    topum/ram_reg_1_0_i_84_n_0
+                         FDRE (Prop_fdre_C_Q)         0.456     2.858 r  ex_mem_reg[rd][3]/Q
+                         net (fo=4, unplaced)         0.830     3.688    toppc/ram_reg_0_0_i_43_0[3]
+                         LUT5 (Prop_lut5_I0_O)        0.295     3.983 r  toppc/ram_reg_0_0_i_49/O
+                         net (fo=2, unplaced)         0.460     4.443    toppc/ram_reg_0_0_i_49_n_0
+                         LUT4 (Prop_lut4_I0_O)        0.124     4.567 r  toppc/mtvec[63]_i_10/O
+                         net (fo=1, unplaced)         0.449     5.016    toppc/mtvec[63]_i_10_n_0
+                         LUT6 (Prop_lut6_I0_O)        0.124     5.140 r  toppc/mtvec[63]_i_7/O
+                         net (fo=64, unplaced)        0.507     5.647    toppc/mtvec[63]_i_7_n_0
+                         LUT5 (Prop_lut5_I1_O)        0.124     5.771 r  toppc/mtvec[1]_i_3/O
+                         net (fo=44, unplaced)        0.528     6.299    topum/fw_rs1[1]
+                         LUT2 (Prop_lut2_I0_O)        0.124     6.423 r  topum/ram_reg_0_0_i_30/O
+                         net (fo=1, unplaced)         0.000     6.423    topum/ram_reg_0_0_i_30_n_0
+                         CARRY4 (Prop_carry4_S[1]_CO[3])
+                                                      0.533     6.956 r  topum/ram_reg_0_0_i_6/CO[3]
+                         net (fo=1, unplaced)         0.009     6.965    topum/ram_reg_0_0_i_6_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117    12.575 r  topum/ram_reg_1_0_i_70/CO[3]
-                         net (fo=1, unplaced)         0.000    12.575    topum/ram_reg_1_0_i_70_n_0
+                                                      0.117     7.082 r  topum/ram_reg_0_0_i_5/CO[3]
+                         net (fo=1, unplaced)         0.000     7.082    topum/ram_reg_0_0_i_5_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117    12.692 r  topum/ram_reg_1_0_i_56/CO[3]
-                         net (fo=1, unplaced)         0.000    12.692    topum/ram_reg_1_0_i_56_n_0
+                                                      0.117     7.199 r  topum/ram_reg_0_0_i_4/CO[3]
+                         net (fo=1, unplaced)         0.000     7.199    topum/ram_reg_0_0_i_4_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117    12.809 r  topum/ram_reg_1_0_i_42/CO[3]
-                         net (fo=1, unplaced)         0.000    12.809    topum/ram_reg_1_0_i_42_n_0
+                                                      0.117     7.316 r  topum/ram_reg_0_0_i_3/CO[3]
+                         net (fo=1, unplaced)         0.000     7.316    topum/ram_reg_0_0_i_3_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117    12.926 r  topum/ram_reg_1_0_i_28/CO[3]
-                         net (fo=1, unplaced)         0.000    12.926    topum/ram_reg_1_0_i_28_n_0
+                                                      0.117     7.433 r  topum/ram_reg_0_0_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.433    topum/ram_reg_0_0_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117    13.043 r  topum/ram_reg_1_0_i_14/CO[3]
-                         net (fo=1, unplaced)         0.000    13.043    topum/ram_reg_1_0_i_14_n_0
+                                                      0.117     7.550 r  topum/pc_reg[23]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.550    topum/pc_reg[23]_i_2_n_0
                          CARRY4 (Prop_carry4_CI_CO[3])
-                                                      0.117    13.160 r  topum/ram_reg_1_0_i_8/CO[3]
-                         net (fo=8, unplaced)         0.956    14.116    topum/ram_reg_1_0_i_8_n_0
-                         LUT5 (Prop_lut5_I2_O)        0.124    14.240 r  topum/ram_reg_1_0_i_3/O
-                         net (fo=16, unplaced)        0.800    15.040    topum/p_0_in[8]
+                                                      0.117     7.667 r  topum/pc_reg[27]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.667    topum/pc_reg[27]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     7.784 r  topum/pc_reg[31]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.784    topum/pc_reg[31]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     7.901 r  topum/pc_reg[35]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     7.901    topum/pc_reg[35]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.018 r  topum/pc_reg[39]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.018    topum/pc_reg[39]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.135 r  topum/pc_reg[43]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.135    topum/pc_reg[43]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.252 r  topum/pc_reg[47]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.252    topum/pc_reg[47]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.369 r  topum/pc_reg[51]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.369    topum/pc_reg[51]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.486 r  topum/pc_reg[55]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.486    topum/pc_reg[55]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_CO[3])
+                                                      0.117     8.603 r  topum/pc_reg[59]_i_2/CO[3]
+                         net (fo=1, unplaced)         0.000     8.603    topum/pc_reg[59]_i_2_n_0
+                         CARRY4 (Prop_carry4_CI_O[3])
+                                                      0.331     8.934 r  topum/pc_reg[63]_i_4/O[3]
+                         net (fo=4, unplaced)         0.642     9.576    topum/ex_addr[63]
+                         LUT2 (Prop_lut2_I1_O)        0.302     9.878 r  topum/ram_reg_1_0_i_15/O
+                         net (fo=1, unplaced)         0.000     9.878    topum/ram_reg_1_0_i_15_n_0
+                         CARRY4 (Prop_carry4_DI[3]_CO[3])
+                                                      0.429    10.307 r  topum/ram_reg_1_0_i_8/CO[3]
+                         net (fo=8, unplaced)         0.956    11.263    topum/ram_reg_1_0_i_8_n_0
+                         LUT5 (Prop_lut5_I2_O)        0.124    11.387 r  topum/ram_reg_1_0_i_3/O
+                         net (fo=16, unplaced)        0.800    12.187    topum/p_0_in[8]
                          RAMB36E1                                     r  topum/ram_reg_1_0/WEA[0]
   -------------------------------------------------------------------    -------------------
 
@@ -553,7 +591,7 @@ Slack (VIOLATED) :        -3.350ns  (required time - arrival time)
                          IBUF (Prop_ibuf_I_O)         0.789    10.789 r  clk_IBUF_inst/O
                          net (fo=1, unplaced)         0.760    11.549    clk_IBUF
                          BUFG (Prop_bufg_I_O)         0.091    11.640 r  clk_IBUF_BUFG_inst/O
-                         net (fo=1132, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
+                         net (fo=1197, unplaced)      0.439    12.079    topum/clk_IBUF_BUFG
                          RAMB36E1                                     r  topum/ram_reg_1_0/CLKARDCLK
                          clock pessimism              0.178    12.257    <hidden>
                          clock uncertainty           -0.035    12.222    <hidden>
@@ -561,9 +599,9 @@ Slack (VIOLATED) :        -3.350ns  (required time - arrival time)
                                                      -0.532    11.690    topum/ram_reg_1_0
   -------------------------------------------------------------------
                          required time                         11.690    <hidden>
-                         arrival time                         -15.040    <hidden>
+                         arrival time                         -12.187    <hidden>
   -------------------------------------------------------------------
-                         slack                                 -3.350    <hidden>
+                         slack                                 -0.497    <hidden>
 
 
 
