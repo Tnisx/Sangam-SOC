@@ -29,6 +29,7 @@ logic [XLEN-1:0]     result;
 logic [XLEN-1:0]     auipc_val;
 logic [XLEN-1:0]     ex_pc_4, ex_val;
 logic [XLEN-1:0]     fw_rs1,fw_rs2;
+logic [1:0]          id_fwd_rs1, id_fwd_rs2;
 
 // CSR / Trap
 logic [XLEN-1:0]     csr_rdata;
@@ -103,25 +104,40 @@ regfile topreg (
     .rdata2(rdata2)
 );
 
+// Precompute EX forwarding selects in ID (registered into id_ex)
+always_comb begin
+    // rs1
+    if (id_ex.valid && id_ex.ctrl.we && !id_ex.ctrl.mem_to_reg && (id_ex.rd != 5'd0) && (id_ex.rd == instr[19:15]))
+        id_fwd_rs1 = 2'b01;
+    else if (ex_mem.valid && ex_mem.we && (ex_mem.rd != 5'd0) && (ex_mem.rd == instr[19:15]))
+        id_fwd_rs1 = 2'b10;
+    else
+        id_fwd_rs1 = 2'b00;
+
+    // rs2
+    if (id_ex.valid && id_ex.ctrl.we && !id_ex.ctrl.mem_to_reg && (id_ex.rd != 5'd0) && (id_ex.rd == instr[24:20]))
+        id_fwd_rs2 = 2'b01;
+    else if (ex_mem.valid && ex_mem.we && (ex_mem.rd != 5'd0) && (ex_mem.rd == instr[24:20]))
+        id_fwd_rs2 = 2'b10;
+    else
+        id_fwd_rs2 = 2'b00;
+end
+
 
 // EX stage (Execute)
-// Forwarding
+// Forwarding mux (selects registered from ID)
 always_comb begin
-//rs1
-if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs1) )
-    fw_rs1 = ex_mem.ex_val;
-else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs1))
-    fw_rs1 = mem_wb.wb_data;
-else
-    fw_rs1 = id_ex.rdata1;
+    case (id_ex.fwd_rs1)
+        2'b01:   fw_rs1 = ex_mem.ex_val;
+        2'b10:   fw_rs1 = mem_wb.wb_data;
+        default: fw_rs1 = id_ex.rdata1;
+    endcase
 
-//rs2
-if(ex_mem.we && ex_mem.valid && !ex_mem.mem_to_reg && (ex_mem.rd !=0) && (ex_mem.rd==id_ex.rs2) )
-    fw_rs2 = ex_mem.ex_val;
-else if(mem_wb.valid && mem_wb.we && (mem_wb.rd !=0) && (mem_wb.rd==id_ex.rs2))
-    fw_rs2= mem_wb.wb_data;
-else
-    fw_rs2 = id_ex.rdata2;
+    case (id_ex.fwd_rs2)
+        2'b01:   fw_rs2 = ex_mem.ex_val;
+        2'b10:   fw_rs2 = mem_wb.wb_data;
+        default: fw_rs2 = id_ex.rdata2;
+    endcase
 end
 
 assign ex_addr      = fw_rs1 +id_ex.imm_ext;
@@ -270,6 +286,8 @@ else begin
         id_ex.rd<=instr[11:7];
         id_ex.funct3<=instr[14:12];
         id_ex.csr_addr<=instr[31:20];
+        id_ex.fwd_rs1<=id_fwd_rs1;
+        id_ex.fwd_rs2<=id_fwd_rs2;
         id_ex.ctrl<=ctrl;
     end
 

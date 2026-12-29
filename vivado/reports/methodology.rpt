@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Tue Dec 29 19:59:06 2026
+| Date         : Tue Dec 29 20:31:48 2026
 | Host         : ZephyrusG14 running 64-bit CachyOS
 | Command      : report_methodology -file vivado/reports/methodology.rpt
 | Design       : top
@@ -23,13 +23,12 @@ Table of Contents
           Floorplan: design_1
       Design limits: <entire design considered>
              Max checks: <unlimited>
-             Checks found: 197
+             Checks found: 193
 +-----------+----------+--------------------------------------------+--------+
 | Rule      | Severity | Description                                | Checks |
 +-----------+----------+--------------------------------------------+--------+
 | SYNTH-6   | Warning  | Timing of a RAM block might be sub-optimal | 32     |
 | SYNTH-15  | Warning  | Byte wide write enable not inferred        | 32     |
-| TIMING-16 | Warning  | Large setup violation                      | 4      |
 | TIMING-18 | Warning  | Missing input or output delay              | 129    |
 +-----------+----------+--------------------------------------------+--------+
 
@@ -353,26 +352,6 @@ Related violations: <none>
 SYNTH-15#32 Warning
 Byte wide write enable not inferred  
 Byte wide write enable (BWWE) is not inferred for Block RAM topum/ram_reg_7_3 because address width (14) is more than optimal threshold of 12. Implementing using BWWE will require more logic and timing would be suboptimal. Please use attribute ram_decomp = power if BWWE is desired..
-Related violations: <none>
-
-TIMING-16#1 Warning
-Large setup violation  
-There is a large setup violation of -1.054 ns between ex_mem_reg[rd][3]/C (clocked by sys_clk) and topum/ram_reg_0_0/WEA[0] (clocked by sys_clk). Large setup violations at the end of those stages might be difficult to fix during the post-placement implementation flow and could be the result of non-optimal XDC constraints or non-optimal design architecture
-Related violations: <none>
-
-TIMING-16#2 Warning
-Large setup violation  
-There is a large setup violation of -1.054 ns between ex_mem_reg[rd][3]/C (clocked by sys_clk) and topum/ram_reg_0_1/WEA[0] (clocked by sys_clk). Large setup violations at the end of those stages might be difficult to fix during the post-placement implementation flow and could be the result of non-optimal XDC constraints or non-optimal design architecture
-Related violations: <none>
-
-TIMING-16#3 Warning
-Large setup violation  
-There is a large setup violation of -1.054 ns between ex_mem_reg[rd][3]/C (clocked by sys_clk) and topum/ram_reg_0_2/WEA[0] (clocked by sys_clk). Large setup violations at the end of those stages might be difficult to fix during the post-placement implementation flow and could be the result of non-optimal XDC constraints or non-optimal design architecture
-Related violations: <none>
-
-TIMING-16#4 Warning
-Large setup violation  
-There is a large setup violation of -1.054 ns between ex_mem_reg[rd][3]/C (clocked by sys_clk) and topum/ram_reg_0_3/WEA[0] (clocked by sys_clk). Large setup violations at the end of those stages might be difficult to fix during the post-placement implementation flow and could be the result of non-optimal XDC constraints or non-optimal design architecture
 Related violations: <none>
 
 TIMING-18#1 Warning

@@ -1,7 +1,7 @@
 Copyright 1986-2022 Xilinx, Inc. All Rights Reserved. Copyright 2022-2026 Advanced Micro Devices, Inc. All Rights Reserved.
 ---------------------------------------------------------------------------------------------------------------------------------------------
 | Tool Version : Vivado v.2026.1 (lin64) Build 6511674 Tue Jun 16 11:01:26 MDT 2026
-| Date         : Tue Dec 29 19:59:00 2026
+| Date         : Tue Dec 29 20:31:43 2026
 | Host         : ZephyrusG14 running 64-bit CachyOS
 | Command      : report_utilization -file vivado/reports/utilization.rpt
 | Design       : top
@@ -31,15 +31,15 @@ Table of Contents
 +----------------------------+------+-------+------------+-----------+-------+
 |          Site Type         | Used | Fixed | Prohibited | Available | Util% |
 +----------------------------+------+-------+------------+-----------+-------+
-| Slice LUTs*                | 2935 |     0 |          0 |     20800 | 14.11 |
-|   LUT as Logic             | 2847 |     0 |          0 |     20800 | 13.69 |
+| Slice LUTs*                | 3134 |     0 |          0 |     20800 | 15.07 |
+|   LUT as Logic             | 3046 |     0 |          0 |     20800 | 14.64 |
 |   LUT as Memory            |   88 |     0 |          0 |      9600 |  0.92 |
 |     LUT as Distributed RAM |   88 |     0 |            |           |       |
 |     LUT as Shift Register  |    0 |     0 |            |           |       |
-| Slice Registers            |  957 |     0 |          0 |     41600 |  2.30 |
-|   Register as Flip Flop    |  957 |     0 |          0 |     41600 |  2.30 |
+| Slice Registers            |  961 |     0 |          0 |     41600 |  2.31 |
+|   Register as Flip Flop    |  961 |     0 |          0 |     41600 |  2.31 |
 |   Register as Latch        |    0 |     0 |          0 |     41600 |  0.00 |
-| F7 Muxes                   |  105 |     0 |          0 |     16300 |  0.64 |
+| F7 Muxes                   |   77 |     0 |          0 |     16300 |  0.47 |
 | F8 Muxes                   |    0 |     0 |          0 |      8150 |  0.00 |
 | Unique Control Sets        |   11 |       |          0 |      8150 |  0.13 |
 +----------------------------+------+-------+------------+-----------+-------+
@@ -64,7 +64,7 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 | 0     |          Yes |           - |          Set |
 | 0     |          Yes |           - |        Reset |
 | 0     |          Yes |         Set |            - |
-| 957   |          Yes |       Reset |            - |
+| 961   |          Yes |       Reset |            - |
 +-------+--------------+-------------+--------------+
 
 
@@ -157,19 +157,19 @@ Warning! For any ECO changes, please run place_design if there are unplaced inst
 +----------+------+---------------------+
 | Ref Name | Used | Functional Category |
 +----------+------+---------------------+
-| LUT6     | 1239 |                 LUT |
-| FDRE     |  957 |        Flop & Latch |
-| LUT4     |  744 |                 LUT |
-| LUT5     |  657 |                 LUT |
-| LUT3     |  376 |                 LUT |
-| LUT2     |  210 |                 LUT |
+| LUT6     | 1604 |                 LUT |
+| FDRE     |  961 |        Flop & Latch |
+| LUT4     |  794 |                 LUT |
+| LUT5     |  571 |                 LUT |
+| LUT3     |  358 |                 LUT |
 | CARRY4   |  178 |          CarryLogic |
+| LUT2     |  146 |                 LUT |
 | RAMD32   |  132 |  Distributed Memory |
 | OBUF     |  128 |                  IO |
-| MUXF7    |  105 |               MuxFx |
+| MUXF7    |   77 |               MuxFx |
 | RAMS32   |   44 |  Distributed Memory |
-| LUT1     |   43 |                 LUT |
 | RAMB36E1 |   32 |        Block Memory |
+| LUT1     |    4 |                 LUT |
 | IBUF     |    2 |                  IO |
 | BUFG     |    1 |               Clock |
 +----------+------+---------------------+

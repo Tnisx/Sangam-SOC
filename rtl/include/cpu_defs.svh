@@ -51,6 +51,8 @@ typedef struct packed {
     logic [4:0]      rd;
     logic [2:0]      funct3;      // Needed in EX for branch_man & CSR funct3_lo
     logic [11:0]     csr_addr;    // Needed in EX for csr.sv
+    logic [1:0]      fwd_rs1;     // 00=id_ex.rdata1, 01=ex_mem.ex_val, 10=mem_wb.wb_data
+    logic [1:0]      fwd_rs2;     // 00=id_ex.rdata2, 01=ex_mem.ex_val, 10=mem_wb.wb_data
     ctrl_t           ctrl;        // Full decoded control bundle (consumed mainly in EX)
 } id_ex_t;
 
